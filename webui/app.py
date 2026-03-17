@@ -23,6 +23,7 @@ from fastapi.routing import APIRouter
 from services.api.auth import init_auth, get_auth
 from services.api.usage_tracker import init_tracker
 from services.session_store import init_store
+from services.api.debug_routes import router as debug_router
 
 
 # ============================================================================
@@ -94,6 +95,20 @@ def create_app() -> FastAPI:
             "api_keys_configured": len(auth.list_keys()) > 0,
             "uptime": tracker.get_uptime(),
         }
+
+    # 调试路由
+    app.include_router(debug_router, prefix="/api/v1")
+
+    # 调试页面路由
+    @app.get("/debug", response_class=HTMLResponse)
+    async def debug_page():
+        """返回调试页面"""
+        debug_file = frontend_dir / "debug.html"
+        if debug_file.exists():
+            with open(debug_file, "r", encoding="utf-8") as f:
+                return f.read()
+        else:
+            return "<h1>调试页面未找到</h1><p>请确保 debug.html 文件存在于 frontend 目录中。</p>"
 
     # 启动事件
     @app.on_event("startup")

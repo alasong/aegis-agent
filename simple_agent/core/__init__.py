@@ -1,5 +1,5 @@
 """
-最小 Agent 框架核心
+最小组件框架核心
 
 架构:
     ResourceRepository (资源仓库)
@@ -73,6 +73,17 @@ from .memory_enhanced import EnhancedMemory, Experience
 from .reasoning_modes import TreeOfThought, ReflectionLoop
 from .skill_learning import SkillLibrary, Skill
 from .agent_enhanced import EnhancedAgent
+from .layered_agent import LayeredAgent, create_layered_agent
+from .cached_strategy_router import CachedStrategyRouter, create_cached_strategy_router
+
+# 路径选择器
+from .processing_path_selector import (
+    ProcessingPath,
+    ProcessingPathSelector,
+    PathSelectionConfig,
+    create_default_selector,
+    create_selector_with_config,
+)
 
 __all__ = [
     # 核心组件
@@ -112,6 +123,10 @@ __all__ = [
     "list_agents",
     "AgentGenerator",
     "EnhancedAgent",
+    "LayeredAgent",
+    "create_layered_agent",
+    "CachedStrategyRouter",
+    "create_cached_strategy_router",
     
     # Workflow
     "Workflow",
@@ -129,6 +144,13 @@ __all__ = [
     "ReflectionLoop",
     "SkillLibrary",
     "Skill",
+    
+    # 路径选择器
+    "ProcessingPath",
+    "ProcessingPathSelector",
+    "PathSelectionConfig",
+    "create_default_selector",
+    "create_selector_with_config",
     
     # 调试支持
     "enable_debug",
