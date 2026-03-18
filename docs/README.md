@@ -62,6 +62,13 @@ asyncio.run(main())
 
 ---
 
+## 功能文档
+
+| 文档 | 说明 |
+|------|------|
+| **[FEATURES](./FEATURES.md)** | 完整功能列表 (40+ 功能点) |
+| **[TEST_COVERAGE](./TEST_COVERAGE.md)** | 测试覆盖报告与缺失分析 |
+
 ## 其他文档
 
 ### 参考文档

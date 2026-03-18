@@ -21,19 +21,23 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 # ==================== 1. 熔断器测试 ====================
 
+
 class TestCircuitBreaker:
     """测试熔断器"""
 
     def test_circuit_breaker_initial_state(self):
         """测试熔断器初始状态为关闭"""
-        from core.self_healing import CircuitBreaker
+        from simple_agent.core.resilience.self_healing import CircuitBreaker
 
         cb = CircuitBreaker()
         assert cb.can_execute("TestTool") is True
 
     def test_circuit_breaker_opens_after_failures(self):
         """测试连续失败后熔断"""
-        from core.self_healing import CircuitBreaker, CircuitState
+        from simple_agent.core.resilience.self_healing import (
+            CircuitBreaker,
+            CircuitState,
+        )
 
         cb = CircuitBreaker()
 
@@ -52,7 +56,7 @@ class TestCircuitBreaker:
         # 配置短超时
         config = CircuitBreakerConfig(
             failure_threshold=2,
-            timeout_seconds=0.1  # 100ms
+            timeout_seconds=0.1,  # 100ms
         )
         cb = CircuitBreaker(config=config)
 
@@ -72,9 +76,7 @@ class TestCircuitBreaker:
         from core.self_healing import CircuitBreaker, CircuitBreakerConfig
 
         config = CircuitBreakerConfig(
-            failure_threshold=2,
-            success_threshold=2,
-            timeout_seconds=0.1
+            failure_threshold=2, success_threshold=2, timeout_seconds=0.1
         )
         cb = CircuitBreaker(config=config)
 
@@ -110,6 +112,7 @@ class TestCircuitBreaker:
 
 # ==================== 2. 降级策略测试 ====================
 
+
 class TestFallbackProvider:
     """测试降级策略"""
 
@@ -119,9 +122,7 @@ class TestFallbackProvider:
 
         provider = FallbackProvider()
         result = provider.execute_fallback(
-            "WebSearchTool",
-            {"query": "北京天气"},
-            "网络错误"
+            "WebSearchTool", {"query": "北京天气"}, "网络错误"
         )
 
         assert result is not None
@@ -134,9 +135,7 @@ class TestFallbackProvider:
 
         provider = FallbackProvider()
         result = provider.execute_fallback(
-            "StockMarketTool",
-            {"market": "A"},
-            "API 不可用"
+            "StockMarketTool", {"market": "A"}, "API 不可用"
         )
 
         assert result is not None
@@ -150,11 +149,7 @@ class TestFallbackProvider:
         provider = FallbackProvider()
         provider.add_cache("http:test.com", "缓存内容")
 
-        result = provider.execute_fallback(
-            "HttpTool",
-            {"url": "test.com"},
-            "请求失败"
-        )
+        result = provider.execute_fallback("HttpTool", {"url": "test.com"}, "请求失败")
 
         assert result is not None
         assert result.strategy.value == "cached"
@@ -165,17 +160,14 @@ class TestFallbackProvider:
         from core.self_healing import FallbackProvider
 
         provider = FallbackProvider()
-        result = provider.execute_fallback(
-            "UnknownTool",
-            {},
-            "错误"
-        )
+        result = provider.execute_fallback("UnknownTool", {}, "错误")
 
         assert result is not None
         assert result.strategy.value == "skip_notice"
 
 
 # ==================== 3. 记忆压缩测试 ====================
+
 
 class TestMemoryCompactor:
     """测试记忆压缩"""
@@ -240,6 +232,7 @@ class TestMemoryCompactor:
 
 # ==================== 4. Agent 池测试 ====================
 
+
 class TestAgentPool:
     """测试 Agent 池"""
 
@@ -292,6 +285,7 @@ class TestAgentPool:
 
 # ==================== 5. 增量检查点测试 ====================
 
+
 class TestIncrementalCheckpoint:
     """测试增量检查点"""
 
@@ -314,7 +308,9 @@ class TestIncrementalCheckpoint:
         manager = IncrementalCheckpointManager(checkpoint_dir=str(tmp_path))
 
         # 保存增量
-        manager.save_increment("task-001", "message", {"role": "user", "content": "测试"})
+        manager.save_increment(
+            "task-001", "message", {"role": "user", "content": "测试"}
+        )
         manager.save_increment("task-001", "iteration", {"iteration": 5})
 
         # 加载
@@ -328,8 +324,7 @@ class TestIncrementalCheckpoint:
 
         # 配置小合并间隔
         manager = IncrementalCheckpointManager(
-            checkpoint_dir=str(tmp_path),
-            merge_interval=3
+            checkpoint_dir=str(tmp_path), merge_interval=3
         )
 
         # 保存 3 次增量，应该触发合并
@@ -354,6 +349,7 @@ class TestIncrementalCheckpoint:
 
 
 # ==================== 6. 优雅降级测试 ====================
+
 
 class TestGracefulDegradation:
     """测试优雅降级"""
@@ -424,6 +420,7 @@ class TestGracefulDegradation:
 
 # ==================== 集成测试 ====================
 
+
 class TestSelfHealingIntegration:
     """自愈集成测试"""
 
@@ -441,19 +438,14 @@ class TestSelfHealingIntegration:
         # 熔断后尝试降级
         if not cb.can_execute("WebSearchTool"):
             fallback = provider.execute_fallback(
-                "WebSearchTool",
-                {"query": "测试"},
-                "网络错误"
+                "WebSearchTool", {"query": "测试"}, "网络错误"
             )
             assert fallback is not None
             assert fallback.success is True
 
     def test_memory_compact_with_incremental_checkpoint(self):
         """测试记忆压缩与增量检查点联动"""
-        from core.self_healing import (
-            MemoryCompactor,
-            IncrementalCheckpointManager
-        )
+        from core.self_healing import MemoryCompactor, IncrementalCheckpointManager
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp_dir:

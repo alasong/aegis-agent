@@ -6,10 +6,10 @@
         ├── 工具仓库
         ├── LLM 仓库
         └── Agent 注册表
-    
+
     create_agent (创建 Agent)
         └── 从仓库抽取资源 + 需求 → 新 Agent
-    
+
     Workflow (多 Agent 协作)
         └── 顺序执行多个 Agent
 """
@@ -18,15 +18,9 @@ from .tool import BaseTool, ToolResult, ToolRegistry
 from .memory import Memory
 from .llm import LLM, OpenAILLM, LLMInterface
 from .agent import Agent, AgentInfo, AgentErrorEnhancer
-from .resource import (
-    ResourceRepository, repo,
-    ToolEntry, LLMEntry,
-    tool, register_llm
-)
-from .factory import (
-    create_agent, update_prompt, get_agent, list_agents,
-    AgentGenerator
-)
+from .resource import ResourceRepository, repo, ToolEntry, LLMEntry, tool, register_llm
+from .factory import create_agent, update_prompt, get_agent, list_agents, AgentGenerator
+
 
 # Workflow - re-export from scheduler layer (for backward compatibility)
 # Note: New code should import from scheduler.* directly
@@ -34,18 +28,22 @@ def __getattr__(name):
     """Lazy imports for backward compatibility"""
     if name in ("Workflow", "WorkflowStep"):
         from simple_agent.swarm.scheduler.workflow import Workflow, WorkflowStep
+
         return Workflow if name == "Workflow" else WorkflowStep
     if name in ("StepResult", "ResultType"):
         from simple_agent.swarm.scheduler.workflow_types import StepResult, ResultType
+
         return StepResult if name == "StepResult" else ResultType
     if name in ("create_workflow", "generate_workflow", "WorkflowGenerator"):
         from simple_agent.swarm.scheduler.workflow_generator import WorkflowGenerator
+
         if name == "create_workflow":
             return lambda *a, **k: WorkflowGenerator().create(*a)
         if name == "generate_workflow":
             return lambda *a, **k: WorkflowGenerator().generate(*a)
         return WorkflowGenerator
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 # 模块化组件
 from .strategies import (
@@ -54,7 +52,7 @@ from .strategies import (
     DirectStrategy,
     PlanReflectStrategy,
     TreeOfThoughtStrategy,
-    StrategyFactory
+    StrategyFactory,
 )
 from .async_adapter import AsyncAgentAdapter
 
@@ -65,7 +63,7 @@ from .debug import (
     get_debug_summary,
     print_debug_summary,
     DebugTracker,
-    tracker
+    tracker,
 )
 
 # 增强功能 (阶段 1)
@@ -75,6 +73,27 @@ from .skill_learning import SkillLibrary, Skill
 from .agent_enhanced import EnhancedAgent
 from .layered_agent import LayeredAgent, create_layered_agent
 from .cached_strategy_router import CachedStrategyRouter, create_cached_strategy_router
+
+# 自愈系统
+from .resilience.self_healing import (
+    ExceptionDiagnoser,
+    AgentRegenerator,
+    TaskResumer,
+    CircuitBreaker,
+    FallbackProvider,
+    MemoryCompactor,
+    AgentPool,
+    IncrementalCheckpointManager,
+    GracefulDegradation,
+    SelfHealingCoordinator,
+    ExceptionType,
+    RecoveryStrategy,
+    ExceptionReport,
+    RecoveryResult,
+    ExecutionCheckpoint,
+    CircuitState,
+    CircuitBreakerConfig,
+)
 
 # 路径选择器
 from .processing_path_selector import (
@@ -96,7 +115,6 @@ __all__ = [
     "Agent",
     "AgentInfo",
     "AgentErrorEnhancer",
-
     # 策略模式
     "ExecutionStrategy",
     "ExecutionResult",
@@ -104,10 +122,8 @@ __all__ = [
     "PlanReflectStrategy",
     "TreeOfThoughtStrategy",
     "StrategyFactory",
-    
     # 异步适配
     "AsyncAgentAdapter",
-    
     # 资源仓库
     "ResourceRepository",
     "repo",
@@ -115,7 +131,6 @@ __all__ = [
     "LLMEntry",
     "tool",
     "register_llm",
-    
     # Agent 创建
     "create_agent",
     "update_prompt",
@@ -127,7 +142,6 @@ __all__ = [
     "create_layered_agent",
     "CachedStrategyRouter",
     "create_cached_strategy_router",
-    
     # Workflow
     "Workflow",
     "WorkflowStep",
@@ -136,7 +150,6 @@ __all__ = [
     "create_workflow",
     "generate_workflow",
     "WorkflowGenerator",
-    
     # 增强功能 (阶段 1)
     "EnhancedMemory",
     "Experience",
@@ -144,14 +157,12 @@ __all__ = [
     "ReflectionLoop",
     "SkillLibrary",
     "Skill",
-    
     # 路径选择器
     "ProcessingPath",
     "ProcessingPathSelector",
     "PathSelectionConfig",
     "create_default_selector",
     "create_selector_with_config",
-    
     # 调试支持
     "enable_debug",
     "disable_debug",

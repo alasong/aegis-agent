@@ -39,30 +39,34 @@ from collections import defaultdict
 
 # ==================== 核心数据模型 ====================
 
+
 class ExceptionType(Enum):
     """异常类型"""
-    LLM_ERROR = "llm_error"              # LLM 调用失败
-    TOOL_ERROR = "tool_error"            # 工具执行失败
-    MEMORY_ERROR = "memory_error"        # 记忆管理失败
-    NETWORK_ERROR = "network_error"      # 网络错误
-    TIMEOUT_ERROR = "timeout_error"      # 超时错误
-    AGENT_CRASH = "agent_crash"          # Agent 崩溃
-    UNKNOWN = "unknown"                  # 未知错误
+
+    LLM_ERROR = "llm_error"  # LLM 调用失败
+    TOOL_ERROR = "tool_error"  # 工具执行失败
+    MEMORY_ERROR = "memory_error"  # 记忆管理失败
+    NETWORK_ERROR = "network_error"  # 网络错误
+    TIMEOUT_ERROR = "timeout_error"  # 超时错误
+    AGENT_CRASH = "agent_crash"  # Agent 崩溃
+    UNKNOWN = "unknown"  # 未知错误
 
 
 class RecoveryStrategy(Enum):
     """恢复策略"""
-    RETRY = "retry"                      # 重试
-    REGENERATE_AGENT = "regenerate"      # 重新生成 Agent
-    SWITCH_AGENT = "switch"              # 切换 Agent
-    DECOMPOSE_TASK = "decompose"         # 分解任务
-    SKIP_STEP = "skip"                   # 跳过当前步骤
-    ROLLBACK = "rollback"                # 回滚到上一个稳定状态
+
+    RETRY = "retry"  # 重试
+    REGENERATE_AGENT = "regenerate"  # 重新生成 Agent
+    SWITCH_AGENT = "switch"  # 切换 Agent
+    DECOMPOSE_TASK = "decompose"  # 分解任务
+    SKIP_STEP = "skip"  # 跳过当前步骤
+    ROLLBACK = "rollback"  # 回滚到上一个稳定状态
 
 
 @dataclass
 class ExceptionReport:
     """异常报告"""
+
     exception_type: ExceptionType
     error_message: str
     stack_trace: str
@@ -81,13 +85,14 @@ class ExceptionReport:
             "task_description": self.task_description,
             "timestamp": self.timestamp,
             "context": self.context,
-            "recovery_suggestions": self.recovery_suggestions
+            "recovery_suggestions": self.recovery_suggestions,
         }
 
 
 @dataclass
 class RecoveryResult:
     """恢复结果"""
+
     success: bool
     strategy: RecoveryStrategy
     new_agent: Optional[Any] = None
@@ -104,13 +109,14 @@ class RecoveryResult:
             "result": self.result,
             "error_message": self.error_message,
             "attempts": self.attempts,
-            "execution_time": round(self.execution_time, 2)
+            "execution_time": round(self.execution_time, 2),
         }
 
 
 @dataclass
 class ExecutionCheckpoint:
     """执行断点"""
+
     task_id: str
     agent_name: str
     iteration: int
@@ -127,7 +133,7 @@ class ExecutionCheckpoint:
             "memory_messages": self.memory_messages,
             "pending_actions": self.pending_actions,
             "completed_actions": self.completed_actions,
-            "timestamp": self.timestamp
+            "timestamp": self.timestamp,
         }
 
     @classmethod
@@ -139,11 +145,12 @@ class ExecutionCheckpoint:
             memory_messages=data["memory_messages"],
             pending_actions=data["pending_actions"],
             completed_actions=data["completed_actions"],
-            timestamp=data["timestamp"]
+            timestamp=data["timestamp"],
         )
 
 
 # ==================== Core Layer - 核心层 ====================
+
 
 class ExceptionDiagnoser:
     """
@@ -162,12 +169,16 @@ class ExceptionDiagnoser:
         "openai.APIConnectionError": ExceptionType.NETWORK_ERROR,
     }
 
-    def diagnose(self, exception: Exception, context: Dict[str, Any]) -> ExceptionReport:
+    def diagnose(
+        self, exception: Exception, context: Dict[str, Any]
+    ) -> ExceptionReport:
         """诊断异常"""
         exception_type = self._identify_exception_type(exception)
         stack_trace = traceback.format_exc()
         root_cause = self._analyze_root_cause(exception_type, exception, context)
-        recovery_suggestions = self._generate_recovery_suggestions(exception_type, root_cause, context)
+        recovery_suggestions = self._generate_recovery_suggestions(
+            exception_type, root_cause, context
+        )
 
         return ExceptionReport(
             exception_type=exception_type,
@@ -177,7 +188,7 @@ class ExceptionDiagnoser:
             task_description=context.get("task_description", ""),
             timestamp=datetime.now().isoformat(),
             context=context,
-            recovery_suggestions=recovery_suggestions
+            recovery_suggestions=recovery_suggestions,
         )
 
     def _identify_exception_type(self, exception: Exception) -> ExceptionType:
@@ -189,9 +200,14 @@ class ExceptionDiagnoser:
             if key in exception_class or f"{module}.{exception_class}" == key:
                 return exc_type
 
-        if "network" in str(exception).lower() or "connection" in str(exception).lower():
+        if (
+            "network" in str(exception).lower()
+            or "connection" in str(exception).lower()
+        ):
             return ExceptionType.NETWORK_ERROR
-        elif "timeout" in str(exception).lower() or "timed out" in str(exception).lower():
+        elif (
+            "timeout" in str(exception).lower() or "timed out" in str(exception).lower()
+        ):
             return ExceptionType.TIMEOUT_ERROR
         elif "llm" in str(exception).lower() or "openai" in str(exception).lower():
             return ExceptionType.LLM_ERROR
@@ -204,7 +220,7 @@ class ExceptionDiagnoser:
         self,
         exception_type: ExceptionType,
         exception: Exception,
-        context: Dict[str, Any]
+        context: Dict[str, Any],
     ) -> str:
         """分析根本原因"""
         if exception_type == ExceptionType.NETWORK_ERROR:
@@ -221,44 +237,41 @@ class ExceptionDiagnoser:
         return f"未知错误：{str(exception)}"
 
     def _generate_recovery_suggestions(
-        self,
-        exception_type: ExceptionType,
-        root_cause: str,
-        context: Dict[str, Any]
+        self, exception_type: ExceptionType, root_cause: str, context: Dict[str, Any]
     ) -> List[str]:
         """生成恢复建议"""
         suggestions = []
 
         if exception_type == ExceptionType.NETWORK_ERROR:
-            suggestions.extend([
-                "检查网络连接是否正常",
-                "尝试切换到备用 API 端点",
-                "使用本地缓存的数据"
-            ])
+            suggestions.extend(
+                [
+                    "检查网络连接是否正常",
+                    "尝试切换到备用 API 端点",
+                    "使用本地缓存的数据",
+                ]
+            )
         elif exception_type == ExceptionType.TIMEOUT_ERROR:
-            suggestions.extend([
-                "增加超时时间",
-                "减小任务复杂度",
-                "分批处理大数据"
-            ])
+            suggestions.extend(["增加超时时间", "减小任务复杂度", "分批处理大数据"])
         elif exception_type == ExceptionType.LLM_ERROR:
-            suggestions.extend([
-                "检查 API 配额是否充足",
-                "切换到备用 LLM 服务",
-                "简化提示词减少 token 消耗"
-            ])
+            suggestions.extend(
+                [
+                    "检查 API 配额是否充足",
+                    "切换到备用 LLM 服务",
+                    "简化提示词减少 token 消耗",
+                ]
+            )
         elif exception_type == ExceptionType.TOOL_ERROR:
-            suggestions.extend([
-                "检查工具参数是否正确",
-                "确认工具依赖的环境",
-                "尝试替代工具完成相同功能"
-            ])
+            suggestions.extend(
+                [
+                    "检查工具参数是否正确",
+                    "确认工具依赖的环境",
+                    "尝试替代工具完成相同功能",
+                ]
+            )
         elif exception_type == ExceptionType.AGENT_CRASH:
-            suggestions.extend([
-                "重新生成 Agent 实例",
-                "清理内存释放资源",
-                "分解任务为更小的子任务"
-            ])
+            suggestions.extend(
+                ["重新生成 Agent 实例", "清理内存释放资源", "分解任务为更小的子任务"]
+            )
 
         return suggestions
 
@@ -311,7 +324,7 @@ class AgentRegenerator:
             version=original.version,
             description=original.description,
             max_iterations=new_max_iterations,
-            instance_id=f"{original.instance_id}_v2" if original.instance_id else "v2"
+            instance_id=f"{original.instance_id}_v2" if original.instance_id else "v2",
         )
 
         for tool in original.tool_registry.get_all_tools():
@@ -321,7 +334,7 @@ class AgentRegenerator:
 
     def _switch_to_backup_agent(self, failed_agent: Any) -> Any:
         """切换到备用 Agent"""
-        from builtin_agents import get_agent
+        from simple_agent.builtin_agents import get_agent
 
         backup_names = {
             "planner": ["developer", "architect"],
@@ -364,7 +377,7 @@ class TaskResumer:
         iteration: int,
         memory_messages: List[Dict],
         pending_actions: List[Dict],
-        completed_actions: List[Dict]
+        completed_actions: List[Dict],
     ):
         """保存执行断点"""
         checkpoint = ExecutionCheckpoint(
@@ -374,16 +387,17 @@ class TaskResumer:
             memory_messages=memory_messages,
             pending_actions=pending_actions,
             completed_actions=completed_actions,
-            timestamp=datetime.now().isoformat()
+            timestamp=datetime.now().isoformat(),
         )
 
         self._checkpoints[task_id] = checkpoint
 
         try:
             import os
+
             os.makedirs(self.checkpoint_dir, exist_ok=True)
             checkpoint_path = os.path.join(self.checkpoint_dir, f"{task_id}.json")
-            with open(checkpoint_path, 'w', encoding='utf-8') as f:
+            with open(checkpoint_path, "w", encoding="utf-8") as f:
                 json.dump(checkpoint.to_dict(), f, ensure_ascii=False, indent=2)
         except Exception as e:
             print(f"[TaskResumer] 保存断点失败：{e}")
@@ -395,9 +409,10 @@ class TaskResumer:
 
         try:
             import os
+
             checkpoint_path = os.path.join(self.checkpoint_dir, f"{task_id}.json")
             if os.path.exists(checkpoint_path):
-                with open(checkpoint_path, 'r', encoding='utf-8') as f:
+                with open(checkpoint_path, "r", encoding="utf-8") as f:
                     data = json.load(f)
                 checkpoint = ExecutionCheckpoint.from_dict(data)
                 self._checkpoints[task_id] = checkpoint
@@ -414,6 +429,7 @@ class TaskResumer:
 
         try:
             import os
+
             checkpoint_path = os.path.join(self.checkpoint_dir, f"{task_id}.json")
             if os.path.exists(checkpoint_path):
                 os.remove(checkpoint_path)
@@ -421,9 +437,7 @@ class TaskResumer:
             pass
 
     def restore_and_resume(
-        self,
-        checkpoint: ExecutionCheckpoint,
-        new_agent: Any
+        self, checkpoint: ExecutionCheckpoint, new_agent: Any
     ) -> Dict[str, Any]:
         """恢复断点并准备继续执行"""
         for msg in checkpoint.memory_messages:
@@ -434,7 +448,7 @@ class TaskResumer:
             "task_id": checkpoint.task_id,
             "iteration": checkpoint.iteration,
             "pending_actions": checkpoint.pending_actions,
-            "completed_actions": checkpoint.completed_actions
+            "completed_actions": checkpoint.completed_actions,
         }
 
 
@@ -442,19 +456,22 @@ class TaskResumer:
 
 # ----- 1. 熔断器 (Circuit Breaker) -----
 
+
 class CircuitState(Enum):
     """熔断器状态"""
-    CLOSED = "closed"      # 正常：允许调用
-    OPEN = "open"          # 熔断：阻止调用
+
+    CLOSED = "closed"  # 正常：允许调用
+    OPEN = "open"  # 熔断：阻止调用
     HALF_OPEN = "half_open"  # 半开：测试恢复
 
 
 @dataclass
 class CircuitBreakerConfig:
     """熔断器配置"""
-    failure_threshold: int = 3        # 失败阈值
-    success_threshold: int = 2        # 成功阈值（半开状态）
-    timeout_seconds: float = 60.0     # 熔断超时（秒）
+
+    failure_threshold: int = 3  # 失败阈值
+    success_threshold: int = 2  # 成功阈值（半开状态）
+    timeout_seconds: float = 60.0  # 熔断超时（秒）
     excluded_errors: List[str] = field(default_factory=lambda: ["persistence"])
 
 
@@ -515,7 +532,9 @@ class CircuitBreaker:
             elif state == CircuitState.CLOSED:
                 self._failure_counts[key] = 0
 
-    def record_failure(self, tool_name: str, error: str, context: Optional[str] = None) -> bool:
+    def record_failure(
+        self, tool_name: str, error: str, context: Optional[str] = None
+    ) -> bool:
         """记录失败，返回是否触发熔断"""
         for excluded in self.config.excluded_errors:
             if excluded in error.lower():
@@ -534,7 +553,9 @@ class CircuitBreaker:
 
             if self._failure_counts[key] >= self.config.failure_threshold:
                 self._states[key] = CircuitState.OPEN
-                print(f"[熔断器] {tool_name} 已熔断（连续{self._failure_counts[key]}次失败）")
+                print(
+                    f"[熔断器] {tool_name} 已熔断（连续{self._failure_counts[key]}次失败）"
+                )
                 return True
 
             return False
@@ -549,14 +570,16 @@ class CircuitBreaker:
         return {
             "state": self._states.get(key, CircuitState.CLOSED).value,
             "failure_count": self._failure_counts.get(key, 0),
-            "last_failure": self._last_failure_time.get(key)
+            "last_failure": self._last_failure_time.get(key),
         }
 
 
 # ----- 2. 快速降级 (Fallback Strategy) -----
 
+
 class FallbackStrategy(Enum):
     """降级策略类型"""
+
     LOCAL_KNOWLEDGE = "local_knowledge"
     SIMPLIFIED_VERSION = "simplified"
     CACHED_RESULT = "cached"
@@ -567,6 +590,7 @@ class FallbackStrategy(Enum):
 @dataclass
 class FallbackResult:
     """降级结果"""
+
     success: bool
     strategy: FallbackStrategy
     content: str
@@ -600,10 +624,7 @@ class FallbackProvider:
         self._fallbacks[tool_name] = fallback_func
 
     def execute_fallback(
-        self,
-        tool_name: str,
-        original_args: Dict,
-        error: str
+        self, tool_name: str, original_args: Dict, error: str
     ) -> Optional[FallbackResult]:
         fallback_func = self._fallbacks.get(tool_name)
         if not fallback_func:
@@ -611,7 +632,7 @@ class FallbackProvider:
                 success=False,
                 strategy=FallbackStrategy.SKIP_WITH_NOTICE,
                 content=f"工具 {tool_name} 失败且无降级策略：{error}",
-                confidence=0.0
+                confidence=0.0,
             )
 
         try:
@@ -622,7 +643,7 @@ class FallbackProvider:
                 success=False,
                 strategy=FallbackStrategy.SKIP_WITH_NOTICE,
                 content=f"降级策略执行失败：{e}",
-                confidence=0.0
+                confidence=0.0,
             )
 
     def _web_search_fallback(self, args: Dict, error: str) -> FallbackResult:
@@ -634,7 +655,7 @@ class FallbackProvider:
                 strategy=FallbackStrategy.LOCAL_KNOWLEDGE,
                 content=f"[本地知识] {self._local_knowledge_base[query]}",
                 confidence=0.7,
-                source="local_knowledge"
+                source="local_knowledge",
             )
 
         knowledge_hints = {
@@ -651,14 +672,14 @@ class FallbackProvider:
                     strategy=FallbackStrategy.LOCAL_KNOWLEDGE,
                     content=hint,
                     confidence=0.5,
-                    source="fallback_hint"
+                    source="fallback_hint",
                 )
 
         return FallbackResult(
             success=True,
             strategy=FallbackStrategy.LOCAL_KNOWLEDGE,
             content=f"[说明] 网络搜索暂时不可用，这是基于已有知识的回答：{error}",
-            confidence=0.3
+            confidence=0.3,
         )
 
     def _http_tool_fallback(self, args: Dict, error: str) -> FallbackResult:
@@ -671,14 +692,14 @@ class FallbackProvider:
                 strategy=FallbackStrategy.CACHED_RESULT,
                 content=f"[缓存数据] {self._cache[cache_key]}",
                 confidence=0.6,
-                source="cache"
+                source="cache",
             )
 
         return FallbackResult(
             success=True,
             strategy=FallbackStrategy.SKIP_WITH_NOTICE,
             content=f"HTTP 请求失败：{error}，建议使用其他方法获取数据",
-            confidence=0.3
+            confidence=0.3,
         )
 
     def _read_file_fallback(self, args: Dict, error: str) -> FallbackResult:
@@ -690,14 +711,14 @@ class FallbackProvider:
                 strategy=FallbackStrategy.CACHED_RESULT,
                 content=f"[内存缓存] {self._cache[file_path]}",
                 confidence=0.8,
-                source="memory_cache"
+                source="memory_cache",
             )
 
         return FallbackResult(
             success=False,
             strategy=FallbackStrategy.SKIP_WITH_NOTICE,
             content=f"无法读取文件 {file_path}: {error}",
-            confidence=0.0
+            confidence=0.0,
         )
 
     def _stock_data_fallback(self, args: Dict, error: str) -> FallbackResult:
@@ -716,7 +737,7 @@ class FallbackProvider:
                 "- 雪球：xueqiu.com"
             ),
             confidence=0.5,
-            source="fallback_info"
+            source="fallback_info",
         )
 
     def add_local_knowledge(self, query: str, answer: str):
@@ -728,9 +749,11 @@ class FallbackProvider:
 
 # ----- 3. 记忆压缩 (Memory Compaction) -----
 
+
 @dataclass
 class MemorySummary:
     """记忆摘要"""
+
     original_length: int
     compressed_length: int
     compression_ratio: float
@@ -747,7 +770,12 @@ class MemoryCompactor:
     3. 保留关键信息（工具调用、结果）
     """
 
-    def __init__(self, max_messages: int = 50, recent_messages: int = 10, llm: Optional[Any] = None):
+    def __init__(
+        self,
+        max_messages: int = 50,
+        recent_messages: int = 10,
+        llm: Optional[Any] = None,
+    ):
         self.max_messages = max_messages
         self.recent_messages = recent_messages
         self.llm = llm
@@ -756,13 +784,15 @@ class MemoryCompactor:
     def should_compact(self, messages: List[Dict]) -> bool:
         return len(messages) > self.max_messages
 
-    def compact(self, messages: List[Dict], task_id: Optional[str] = None) -> Tuple[List[Dict], MemorySummary]:
+    def compact(
+        self, messages: List[Dict], task_id: Optional[str] = None
+    ) -> Tuple[List[Dict], MemorySummary]:
         if not self.should_compact(messages):
             return messages, MemorySummary(
                 original_length=len(messages),
                 compressed_length=len(messages),
                 compression_ratio=1.0,
-                key_points=[]
+                key_points=[],
             )
 
         system_msg = None
@@ -773,8 +803,8 @@ class MemoryCompactor:
             else:
                 non_system_messages.append(msg)
 
-        early_messages = non_system_messages[:-self.recent_messages]
-        recent_messages = non_system_messages[-self.recent_messages:]
+        early_messages = non_system_messages[: -self.recent_messages]
+        recent_messages = non_system_messages[-self.recent_messages :]
 
         summary = self._generate_summary(early_messages, task_id)
 
@@ -782,10 +812,9 @@ class MemoryCompactor:
         if system_msg:
             compressed.append(system_msg)
 
-        compressed.append({
-            "role": "system",
-            "content": f"[历史对话摘要]\n{summary}\n[摘要结束]"
-        })
+        compressed.append(
+            {"role": "system", "content": f"[历史对话摘要]\n{summary}\n[摘要结束]"}
+        )
 
         compressed.extend(recent_messages)
 
@@ -795,16 +824,20 @@ class MemoryCompactor:
             original_length=len(messages),
             compressed_length=len(compressed),
             compression_ratio=len(compressed) / len(messages),
-            key_points=key_points
+            key_points=key_points,
         )
 
-        print(f"[记忆压缩] {len(messages)} → {len(compressed)} 消息 (压缩比：{summary_info.compression_ratio:.2%})")
+        print(
+            f"[记忆压缩] {len(messages)} → {len(compressed)} 消息 (压缩比：{summary_info.compression_ratio:.2%})"
+        )
         return compressed, summary_info
 
     def _generate_summary(self, messages: List[Dict], task_id: Optional[str]) -> str:
         if self.llm and len(messages) > 20:
             try:
-                content = "\n".join([f"{m['role']}: {m.get('content', '')}" for m in messages[:30]])
+                content = "\n".join(
+                    [f"{m['role']}: {m.get('content', '')}" for m in messages[:30]]
+                )
                 prompt = f"请简要总结以下对话的关键信息（100 字内）:\n{content}"
                 response = self.llm.chat([{"role": "user", "content": prompt}])
                 return response.get("content", self._rule_based_summary(messages))
@@ -848,9 +881,11 @@ class MemoryCompactor:
 
 # ----- 4. Agent 池预热 (Agent Pool) -----
 
+
 @dataclass
 class AgentInstance:
     """Agent 实例包装"""
+
     name: str
     instance_id: str
     agent: Any
@@ -870,7 +905,12 @@ class AgentPool:
     - 快速切换 (<0.1s)
     """
 
-    def __init__(self, pool_size: int = 5, health_check_interval: float = 60.0, agent_factory: Optional[Callable] = None):
+    def __init__(
+        self,
+        pool_size: int = 5,
+        health_check_interval: float = 60.0,
+        agent_factory: Optional[Callable] = None,
+    ):
         self.pool_size = pool_size
         self.health_check_interval = health_check_interval
         self.agent_factory = agent_factory or self._default_factory
@@ -882,6 +922,7 @@ class AgentPool:
 
     def _default_factory(self, name: str) -> Any:
         from simple_agent.core.agent import Agent
+
         return Agent(name=name, max_iterations=10)
 
     def warmup(self, agent_names: List[str]):
@@ -897,7 +938,7 @@ class AgentPool:
                     agent=agent,
                     created_at=time.time(),
                     last_used=time.time(),
-                    health_score=1.0
+                    health_score=1.0,
                 )
                 self._pool[name] = instance
                 print(f"[Agent 池] ✓ {name} 已预热")
@@ -913,6 +954,8 @@ class AgentPool:
                 if instance.health_score < 0.5:
                     print(f"[Agent 池] {name} 健康度低，重新创建")
                     instance = self._create_instance(name)
+                    if not instance:
+                        return None
 
                 instance.last_used = time.time()
                 self._usage_count[name] += 1
@@ -936,7 +979,7 @@ class AgentPool:
                 instance_id=f"pool_{name}_{time.time()}",
                 agent=agent,
                 created_at=time.time(),
-                last_used=time.time()
+                last_used=time.time(),
             )
             self._pool[name] = instance
             return instance
@@ -968,15 +1011,17 @@ class AgentPool:
             "pool_size": len(self._pool),
             "max_size": self.pool_size,
             "agents": list(self._pool.keys()),
-            "health_scores": {k: v.health_score for k, v in self._pool.items()}
+            "health_scores": {k: v.health_score for k, v in self._pool.items()},
         }
 
 
 # ----- 5. 增量状态保存 (Incremental Checkpoint) -----
 
+
 @dataclass
 class IncrementalState:
     """增量状态"""
+
     task_id: str
     delta_type: str
     delta_data: Dict
@@ -1012,7 +1057,7 @@ class IncrementalCheckpointManager:
                 delta_type=delta_type,
                 delta_data=delta_data,
                 sequence_num=seq,
-                timestamp=datetime.now().isoformat()
+                timestamp=datetime.now().isoformat(),
             )
 
             self._increments[task_id].append(increment)
@@ -1072,11 +1117,12 @@ class IncrementalCheckpointManager:
             "task_id": task_id,
             "base_snapshot": task_id in self._base_snapshots,
             "increments": len(self._increments.get(task_id, [])),
-            "sequence_num": self._sequence_nums.get(task_id, 0)
+            "sequence_num": self._sequence_nums.get(task_id, 0),
         }
 
 
 # ----- 6. 优雅降级配置 (Graceful Degradation) -----
+
 
 class GracefulDegradation:
     """
@@ -1096,7 +1142,7 @@ class GracefulDegradation:
             "enable_tools": True,
             "enable_self_healing": True,
             "verbose": True,
-            "timeout_multiplier": 1.0
+            "timeout_multiplier": 1.0,
         },
         2: {
             "name": "Reduced",
@@ -1104,7 +1150,7 @@ class GracefulDegradation:
             "enable_tools": True,
             "enable_self_healing": True,
             "verbose": False,
-            "timeout_multiplier": 0.8
+            "timeout_multiplier": 0.8,
         },
         3: {
             "name": "Minimal",
@@ -1112,7 +1158,7 @@ class GracefulDegradation:
             "enable_tools": True,
             "enable_self_healing": False,
             "verbose": False,
-            "timeout_multiplier": 0.5
+            "timeout_multiplier": 0.5,
         },
         4: {
             "name": "Emergency",
@@ -1120,8 +1166,8 @@ class GracefulDegradation:
             "enable_tools": False,
             "enable_self_healing": False,
             "verbose": False,
-            "timeout_multiplier": 0.3
-        }
+            "timeout_multiplier": 0.3,
+        },
     }
 
     def __init__(self, initial_level: int = 1):
@@ -1129,24 +1175,30 @@ class GracefulDegradation:
         self._degradation_history: List[Dict] = []
 
     def get_config(self) -> Dict:
-        return self.DEGRADATION_LEVELS.get(self.current_level, self.DEGRADATION_LEVELS[1])
+        return self.DEGRADATION_LEVELS.get(
+            self.current_level, self.DEGRADATION_LEVELS[1]
+        )
 
     def degrade(self, reason: str = "") -> int:
         old_level = self.current_level
         self.current_level = min(4, self.current_level + 1)
 
         config = self.get_config()
-        self._degradation_history.append({
-            "from_level": old_level,
-            "to_level": self.current_level,
-            "reason": reason,
-            "timestamp": datetime.now().isoformat(),
-            "config": config
-        })
+        self._degradation_history.append(
+            {
+                "from_level": old_level,
+                "to_level": self.current_level,
+                "reason": reason,
+                "timestamp": datetime.now().isoformat(),
+                "config": config,
+            }
+        )
 
         print(f"[优雅降级] Level {old_level} → {self.current_level} ({config['name']})")
         print(f"  原因：{reason}")
-        print(f"  配置：max_iterations={config['max_iterations']}, tools={config['enable_tools']}")
+        print(
+            f"  配置：max_iterations={config['max_iterations']}, tools={config['enable_tools']}"
+        )
 
         return self.current_level
 
@@ -1172,6 +1224,7 @@ class GracefulDegradation:
 
 # ==================== Unified Coordinator - 统一协调器 ====================
 
+
 class SelfHealingCoordinator:
     """
     统一自愈协调器
@@ -1192,7 +1245,9 @@ class SelfHealingCoordinator:
         self.fallback_provider = FallbackProvider()
         self.memory_compactor = MemoryCompactor()
         self.agent_pool = AgentPool()
-        self.incremental_checkpoint = IncrementalCheckpointManager(checkpoint_dir=checkpoint_dir)
+        self.incremental_checkpoint = IncrementalCheckpointManager(
+            checkpoint_dir=checkpoint_dir
+        )
         self.graceful_degradation = GracefulDegradation()
 
         self._max_recovery_attempts = 3
@@ -1202,7 +1257,7 @@ class SelfHealingCoordinator:
         agent: Any,
         exception: Exception,
         task_description: str,
-        context: Optional[Dict] = None
+        context: Optional[Dict] = None,
     ) -> RecoveryResult:
         """处理异常，执行自愈流程"""
         start_time = time.time()
@@ -1223,6 +1278,22 @@ class SelfHealingCoordinator:
 
         return result
 
+    def _record_healing_event(
+        self,
+        service_name: str,
+        result: RecoveryResult,
+        report: ExceptionReport,
+        task_description: str,
+    ):
+        """Record healing event for evaluation"""
+        # Placeholder - in a real implementation, this would record to an evaluator
+        pass
+
+    def _record_operation(self, service_name: str):
+        """Record operation for cascading failure protection"""
+        # Placeholder - in a real implementation, this would record operations
+        pass
+
     def _select_recovery_strategy(self, report: ExceptionReport) -> RecoveryStrategy:
         exc_type = report.exception_type
 
@@ -1235,7 +1306,10 @@ class SelfHealingCoordinator:
         elif exc_type == ExceptionType.AGENT_CRASH:
             return RecoveryStrategy.REGENERATE_AGENT
         elif exc_type == ExceptionType.TOOL_ERROR:
-            if "persistence" in report.error_message.lower() or "持久性" in report.error_message.lower():
+            if (
+                "persistence" in report.error_message.lower()
+                or "持久性" in report.error_message.lower()
+            ):
                 return RecoveryStrategy.SKIP_STEP
             return RecoveryStrategy.RETRY
         else:
@@ -1246,21 +1320,27 @@ class SelfHealingCoordinator:
         agent: Any,
         report: ExceptionReport,
         strategy: RecoveryStrategy,
-        task_description: str
+        task_description: str,
     ) -> RecoveryResult:
         if strategy == RecoveryStrategy.RETRY:
             print(f"[自愈] 策略：重试")
-            return RecoveryResult(success=True, strategy=strategy, new_agent=agent, attempts=1)
+            return RecoveryResult(
+                success=True, strategy=strategy, new_agent=agent, attempts=1
+            )
 
         elif strategy == RecoveryStrategy.REGENERATE_AGENT:
             print(f"[自愈] 策略：重新生成 Agent")
             new_agent = self.regenerator.regenerate(agent, report)
-            return RecoveryResult(success=True, strategy=strategy, new_agent=new_agent, attempts=1)
+            return RecoveryResult(
+                success=True, strategy=strategy, new_agent=new_agent, attempts=1
+            )
 
         elif strategy == RecoveryStrategy.SWITCH_AGENT:
             print(f"[自愈] 策略：切换备用 Agent")
             backup_agent = self.regenerator._switch_to_backup_agent(agent)
-            return RecoveryResult(success=True, strategy=strategy, new_agent=backup_agent, attempts=1)
+            return RecoveryResult(
+                success=True, strategy=strategy, new_agent=backup_agent, attempts=1
+            )
 
         elif strategy == RecoveryStrategy.DECOMPOSE_TASK:
             print(f"[自愈] 策略：分解任务")
@@ -1268,15 +1348,22 @@ class SelfHealingCoordinator:
                 success=False,
                 strategy=strategy,
                 error_message="任务过于复杂，需要分解为子任务",
-                attempts=1
+                attempts=1,
             )
 
         elif strategy == RecoveryStrategy.SKIP_STEP:
             print(f"[自愈] 策略：跳过当前步骤")
-            return RecoveryResult(success=True, strategy=strategy, new_agent=agent, attempts=1)
+            return RecoveryResult(
+                success=True, strategy=strategy, new_agent=agent, attempts=1
+            )
 
         else:
-            return RecoveryResult(success=False, strategy=strategy, error_message="无法执行恢复", attempts=1)
+            return RecoveryResult(
+                success=False,
+                strategy=strategy,
+                error_message="无法执行恢复",
+                attempts=1,
+            )
 
     def _truncate(self, text: str, max_len: int) -> str:
         if len(text) > max_len:
@@ -1296,11 +1383,15 @@ class SelfHealingCoordinator:
         else:
             self.circuit_breaker.record_failure(tool_name, error)
 
-    def try_fallback(self, tool_name: str, args: Dict, error: str) -> Optional[FallbackResult]:
+    def try_fallback(
+        self, tool_name: str, args: Dict, error: str
+    ) -> Optional[FallbackResult]:
         """尝试降级策略"""
         return self.fallback_provider.execute_fallback(tool_name, args, error)
 
-    def try_compact_memory(self, messages: List[Dict], task_id: str = "") -> Tuple[List[Dict], Optional[MemorySummary]]:
+    def try_compact_memory(
+        self, messages: List[Dict], task_id: str = ""
+    ) -> Tuple[List[Dict], Optional[MemorySummary]]:
         """尝试压缩记忆"""
         if self.memory_compactor.should_compact(messages):
             compressed, summary = self.memory_compactor.compact(messages, task_id)
@@ -1317,18 +1408,27 @@ class SelfHealingCoordinator:
 
     def save_increment(self, task_id: str, delta_type: str, delta_data: Dict) -> int:
         """保存增量状态"""
-        return self.incremental_checkpoint.save_increment(task_id, delta_type, delta_data)
+        return self.incremental_checkpoint.save_increment(
+            task_id, delta_type, delta_data
+        )
 
-    def save_checkpoint(self, task_id: str, agent: Any = None, iteration: int = 0,
-                       context: Optional[Dict] = None, memory_messages: Optional[List] = None,
-                       pending_actions: Optional[List] = None, completed_actions: Optional[List] = None) -> int:
+    def save_checkpoint(
+        self,
+        task_id: str,
+        agent: Any = None,
+        iteration: int = 0,
+        context: Optional[Dict] = None,
+        memory_messages: Optional[List] = None,
+        pending_actions: Optional[List] = None,
+        completed_actions: Optional[List] = None,
+    ) -> int:
         """保存检查点（兼容旧 API）"""
         delta_data = {
             "iteration": iteration,
             "context": context or {},
             "memory_messages": memory_messages or [],
             "pending_actions": pending_actions or [],
-            "completed_actions": completed_actions or []
+            "completed_actions": completed_actions or [],
         }
         if agent:
             delta_data["agent_name"] = agent.name
@@ -1360,8 +1460,8 @@ class SelfHealingCoordinator:
             "agent_pool": self.agent_pool.get_status(),
             "graceful_degradation": {
                 "level": self.graceful_degradation.current_level,
-                "config": self.graceful_degradation.get_config()
-            }
+                "config": self.graceful_degradation.get_config(),
+            },
         }
 
 
