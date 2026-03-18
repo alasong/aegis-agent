@@ -1,0 +1,76 @@
+# 项目进展推动Agent配置文件
+
+## 全局配置
+global:
+  workspace_dir: "~/projects"
+  max_concurrent_projects: 5
+  default_language: "python"
+  require_approval: true
+
+## LLM配置
+llm:
+  provider: "anthropic"
+  model: "claude-opus-4-5"
+  temperature: 0.7
+  max_tokens: 4096
+
+## 监控配置
+monitoring:
+  check_interval: 3600  # 每小时检查一次
+  alert_threshold: 0.8  # 80%完成度阈值
+  metrics:
+    - code_quality
+    - test_coverage
+    - deployment_status
+    - open_issues
+    - velocity
+
+## 自动化配置
+automation:
+  auto_generate_code: true
+  auto_run_tests: true
+  auto_deploy: false  # 需要人工确认部署
+  require_approval: true
+
+## 通知配置
+notifications:
+  email: "user@example.com"
+  slack_webhook: "https://hooks.slack.com/..."
+  discord_webhook: "https://discord.com/api/webhooks/..."
+
+## 项目类型配置
+project_types:
+  opencode:
+    discovery_patterns:
+      - "AGENTS.md"
+      - "*.opencode"
+    analysis_modules:
+      - "nine_layer_architecture"
+      - "strategy_router"
+      - "enhanced_agent"
+    automation_templates:
+      - "code_generation_opencode"
+      - "testing_opencode"
+  
+  cli:
+    discovery_patterns:
+      - "cli_*.py"
+      - "commands.py"
+    analysis_modules:
+      - "command_parser"
+      - "argument_validator"
+      - "output_formatter"
+    automation_templates:
+      - "code_generation_cli"
+      - "testing_cli"
+  
+  generic:
+    discovery_patterns:
+      - "README.md"
+      - "package.json"
+      - "requirements.txt"
+    analysis_modules:
+      - "basic_analysis"
+    automation_templates:
+      - "code_generation_generic"
+      - "testing_generic"
