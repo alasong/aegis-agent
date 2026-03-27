@@ -125,7 +125,7 @@ class PlanReflectStrategy(ExecutionStrategy):
         import json
         try:
             return json.loads(content)
-        except:
+        except (json.JSONDecodeError, ValueError):
             return {"steps": []}
 
 

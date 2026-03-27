@@ -13,6 +13,13 @@ from dataclasses import dataclass
 from bs4 import BeautifulSoup
 
 from simple_agent.core.config_loader import get_config
+from simple_agent.config import TimeoutConfig, APIConfig
+
+
+# 使用统一配置的超时值
+WEB_SEARCH_TIMEOUT = TimeoutConfig.WEB_SEARCH_DEFAULT
+WEB_SEARCH_EXTENDED = TimeoutConfig.WEB_SEARCH_EXTENDED
+WEB_SEARCH_SHORT = TimeoutConfig.WEB_SEARCH_SHORT
 
 
 def _get_api_endpoint(service: str) -> str:
@@ -149,7 +156,7 @@ def _bing_search(
     headers = {"Ocp-Apim-Subscription-Key": api_key}
     params = {"q": search_query, "count": num_results, "mkt": "zh-CN"}
     
-    response = requests.get(endpoint, headers=headers, params=params, timeout=10)
+    response = requests.get(endpoint, headers=headers, params=params, timeout=WEB_SEARCH_DEFAULT)
     response.raise_for_status()
     
     data = response.json()
@@ -199,7 +206,7 @@ def _google_search(
         "gl": "cn"  # 中国地区
     }
     
-    response = requests.get(endpoint, params=params, timeout=10)
+    response = requests.get(endpoint, params=params, timeout=WEB_SEARCH_DEFAULT)
     response.raise_for_status()
     
     data = response.json()
@@ -248,7 +255,7 @@ def _duckduckgo_search(
     user_agent = config.get('user_agent', 'Mozilla/5.0')
     headers = {"User-Agent": user_agent}
 
-    response = requests.post(url, data=data, headers=headers, timeout=5)
+    response = requests.post(url, data=data, headers=headers, timeout=WEB_SEARCH_SHORT)
     response.raise_for_status()
     
     # 解析 HTML 结果
@@ -325,7 +332,7 @@ def _search_china_finance(
     results = []
 
     try:
-        response = requests.get(selected_url, headers=headers, timeout=15)
+        response = requests.get(selected_url, headers=headers, timeout=WEB_SEARCH_EXTENDED)
         response.raise_for_status()
 
         soup = BeautifulSoup(response.text, 'html.parser')
@@ -402,7 +409,7 @@ def _search_10jqka(query: str, num_results: int = 10) -> SearchResults:
     results = []
 
     try:
-        response = requests.get(url, headers=headers, timeout=15)
+        response = requests.get(url, headers=headers, timeout=WEB_SEARCH_EXTENDED)
         response.raise_for_status()
 
         soup = BeautifulSoup(response.text, 'html.parser')
@@ -462,7 +469,7 @@ def _get_finance_rss(query: str, num_results: int = 10) -> List[SearchResult]:
             headers = {
                 "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X) AppleWebKit/605.1.15"
             }
-            response = requests.get(url, headers=headers, timeout=10)
+            response = requests.get(url, headers=headers, timeout=WEB_SEARCH_DEFAULT)
             if response.status_code != 200:
                 continue
 

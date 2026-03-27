@@ -248,21 +248,27 @@ class TreeOfThoughtTool:
         try:
             # 尝试直接解析
             return json.loads(text)
-        except:
+        except (json.JSONDecodeError, ValueError):
             # 尝试提取 JSON
             match = re.search(r'\{.*\}', text, re.DOTALL)
             if match:
-                return json.loads(match.group())
+                try:
+                    return json.loads(match.group())
+                except (json.JSONDecodeError, ValueError):
+                    pass
             return {}
 
     def _parse_json_array(self, text: str) -> List:
         """解析 JSON 数组"""
         try:
             return json.loads(text)
-        except:
+        except (json.JSONDecodeError, ValueError):
             match = re.search(r'\[.*\]', text, re.DOTALL)
             if match:
-                return json.loads(match.group())
+                try:
+                    return json.loads(match.group())
+                except (json.JSONDecodeError, ValueError):
+                    pass
             return []
 
 

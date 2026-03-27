@@ -4,6 +4,8 @@
 负责任务分解、依赖管理和智能调度
 
 v2.0: 集成 DynamicScheduler 增强功能
+
+Note: Task, TaskStatus 类型定义已迁移到 simple_agent.core.task_types
 """
 
 import asyncio
@@ -14,6 +16,11 @@ from enum import Enum
 import json
 import re
 
+# 导入统一任务类型（向后兼容）
+from simple_agent.core.task_types import Task as UnifiedTask
+from simple_agent.core.task_types import TaskStatus as UnifiedTaskStatus
+from simple_agent.core.task_types import TaskPriority as UnifiedTaskPriority
+
 # 尝试导入新的动态调度器
 try:
     from simple_agent.swarm.scheduler.scheduler import DynamicScheduler, ScheduledTask, TaskPriority
@@ -22,8 +29,14 @@ except ImportError:
     DYNAMIC_SCHEDULER_AVAILABLE = False
 
 
+# 向后兼容：保留本地定义，但标记为废弃
 class TaskStatus(Enum):
-    """任务状态"""
+    """
+    任务状态
+
+    .. deprecated:: 2.0
+        请使用 simple_agent.core.task_types.TaskStatus 代替。
+    """
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -242,9 +255,24 @@ class TaskGraph:
 
 
 class TaskScheduler:
-    """任务调度器"""
-    
+    """
+    任务调度器
+
+    .. deprecated:: 2.0
+        请使用 :class:`TaskSchedulerV2` 或 :class:`DynamicScheduler` 代替。
+        该类将在未来版本中移除。
+
+    迁移指南:
+        TaskScheduler(agent_pool) -> TaskSchedulerV2(agent_pool, llm)
+    """
+
     def __init__(self, agent_pool: list[Any]):
+        import warnings
+        warnings.warn(
+            "TaskScheduler 已废弃，请使用 TaskSchedulerV2 或 DynamicScheduler",
+            DeprecationWarning,
+            stacklevel=2
+        )
         self.agent_pool = agent_pool
         self.agent_load: dict[str, int] = {a.instance_id: 0 for a in agent_pool}
         self._lock = asyncio.Lock()

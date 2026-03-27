@@ -195,7 +195,11 @@ class ResourceRepository:
     def extract_tools(self, requirements: Dict[str, Any]) -> List[BaseTool]:
         """
         根据需求抽取工具
-        
+
+        .. deprecated:: 2.0
+            请使用 :meth:`extract_tools_v2` 代替，支持 ToolRegistry 按需加载。
+            该方法将在未来版本中移除。
+
         Args:
             requirements: {
                 "tools": ["ToolName"],      # 明确指定工具
@@ -203,6 +207,12 @@ class ResourceRepository:
                 "keywords": ["文件", "检查"] # 从描述关键词推断
             }
         """
+        import warnings
+        warnings.warn(
+            "extract_tools 已废弃，请使用 extract_tools_v2",
+            DeprecationWarning,
+            stacklevel=2
+        )
         tool_classes = set()
         
         # 1. 明确指定的工具

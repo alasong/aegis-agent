@@ -155,7 +155,7 @@ class ParallelStep:
             if json_match:
                 result.type = ResultType.JSON
                 result.content = json.loads(json_match.group(1))
-        except:
+        except (json.JSONDecodeError, ValueError, re.error):
             pass
 
         return result

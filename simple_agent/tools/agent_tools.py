@@ -143,7 +143,8 @@ class InvokeAgentTool(BaseTool):
                     confirm = input("是否继续？(Y/n): ").strip().lower()
                     if confirm in ('n', 'no'):
                         return ToolResult(success=False, output="", error="用户取消操作")
-                except:
+                except (EOFError, KeyboardInterrupt):
+                    # 非交互环境或用户中断，默认继续执行
                     pass
 
             if verbose:

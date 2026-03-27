@@ -4,7 +4,10 @@
 
 import re
 import json
+import logging
 from typing import Optional
+
+logger = logging.getLogger(__name__)
 
 
 class ToolCallParser:
@@ -76,8 +79,8 @@ class ToolCallParser:
                             "name": tool_name,
                             "arguments": args
                         })
-            except:
-                pass
+            except (json.JSONDecodeError, KeyError, TypeError) as e:
+                logger.debug(f"Failed to parse JSON tool call: {e}")
 
         # 如果没有从代码块中提取到，尝试直接匹配
         if not tool_calls:
@@ -115,8 +118,8 @@ class ToolCallParser:
                             "name": tool_name,
                             "arguments": args
                         })
-                    except:
-                        pass
+                    except (json.JSONDecodeError, KeyError, IndexError) as e:
+                        logger.debug(f"Failed to parse pattern tool call: {e}")
 
             # 尝试解析 JSON 数组格式
             if not tool_calls:
@@ -131,8 +134,8 @@ class ToolCallParser:
                                 "name": tool.get("name", ""),
                                 "arguments": tool.get("arguments", {})
                             })
-                except:
-                    pass
+                except (json.JSONDecodeError, re.error) as e:
+                    logger.debug(f"Failed to parse JSON array tool calls: {e}")
 
         return tool_calls if tool_calls else None
     
@@ -149,8 +152,8 @@ class ToolCallParser:
                     "name": m.group(2),
                     "arguments": {}
                 })
-            except:
-                pass
+            except (json.JSONDecodeError, KeyError, TypeError) as e:
+                logger.debug(f"Failed to parse JSON tool call: {e}")
 
         # 模式 2: 函数调用格式 - Tool(arg="value").run() 或 Tool(arg="value")()
         pattern2 = r'([A-Z][A-Za-z0-9_]*)\s*\(\s*([^)]*)\s*\)\s*(?:\.run)?\s*\(\s*\)'
@@ -168,8 +171,8 @@ class ToolCallParser:
                     "name": tool_name,
                     "arguments": args
                 })
-            except:
-                pass
+            except (json.JSONDecodeError, KeyError, TypeError) as e:
+                logger.debug(f"Failed to parse JSON tool call: {e}")
 
         # 模式 3: 方括号格式 - [ToolName(arg="value")]
         pattern3 = r'\[([A-Za-z_][A-Za-z0-9_]*)\(([^)]*)\)\]'
@@ -186,8 +189,8 @@ class ToolCallParser:
                     "name": tool_name,
                     "arguments": args
                 })
-            except:
-                pass
+            except (json.JSONDecodeError, KeyError, TypeError) as e:
+                logger.debug(f"Failed to parse JSON tool call: {e}")
 
         return tool_calls if tool_calls else None
     
@@ -213,8 +216,8 @@ class ToolCallParser:
                     "name": tool_name,
                     "arguments": args
                 })
-            except:
-                pass
+            except (json.JSONDecodeError, KeyError, TypeError) as e:
+                logger.debug(f"Failed to parse JSON tool call: {e}")
 
         # 模式 2: 自闭合标签格式 <ToolName param="value" />
         if not tool_calls:
@@ -239,7 +242,7 @@ class ToolCallParser:
                         "name": tool_name,
                         "arguments": args
                     })
-                except:
-                    pass
+                except (IndexError, re.error) as e:
+                    logger.debug(f"Failed to parse XML tool call: {e}")
 
         return tool_calls if tool_calls else None

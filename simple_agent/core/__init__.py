@@ -66,6 +66,17 @@ from .debug import (
     tracker,
 )
 
+# 业务流程跟踪
+from .flow_tracer import (
+    FlowTracer,
+    FlowEventType,
+    flow_tracer,
+    enable_flow_trace,
+    disable_flow_trace,
+    print_current_flow,
+    get_flow_summary as get_flow_trace_summary,
+)
+
 # 增强功能 (阶段 1)
 from .memory_enhanced import EnhancedMemory, Experience
 from .reasoning_modes import TreeOfThought, ReflectionLoop
@@ -170,4 +181,12 @@ __all__ = [
     "print_debug_summary",
     "DebugTracker",
     "tracker",
+    # 业务流程跟踪
+    "FlowTracer",
+    "FlowEventType",
+    "flow_tracer",
+    "enable_flow_trace",
+    "disable_flow_trace",
+    "print_current_flow",
+    "get_flow_trace_summary",
 ]
