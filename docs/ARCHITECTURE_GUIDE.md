@@ -1,13 +1,13 @@
 # ARCHITECTURE_GUIDE.md - 架构参考文档
 
-> **注意**：本文件是架构参考文档，不是 AGENTS.md。
+> **注意**：本文件是架构参考文档，不是 CLAUDE.md。
 >
-> 多层 AGENTS.md 约束体系已按 root → domain → service 分层部署：
-> - `/AGENTS.md` - 全局规则
-> - `/simple_agent/core/AGENTS.md` - 核心层规则
-> - `/simple_agent/swarm/AGENTS.md` - 协作层规则
-> - `/simple_agent/tools/AGENTS.md` - 工具层规则
-> - `/simple_agent/services/api/AGENTS.md` - API 服务规则
+> 多层 CLAUDE.md 约束体系已按 root → domain → service 分层部署：
+> - `/CLAUDE.md` - 全局规则
+> - `/simple_agent/core/CLAUDE.md` - 核心层规则
+> - `/simple_agent/swarm/CLAUDE.md` - 协作层规则
+> - `/simple_agent/tools/CLAUDE.md` - 工具层规则
+> - `/simple_agent/services/api/CLAUDE.md` - API 服务规则
 
 ---
 
