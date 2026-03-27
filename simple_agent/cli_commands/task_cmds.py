@@ -93,24 +93,25 @@ class TasksCommand(CommandHandler):
         try:
             import asyncio
             from simple_agent.core.task_handle import TaskStatusEnum
-            
+
             cli_agent = context.get('cli_agent')
             if not cli_agent:
                 return CommandResult.error("CLI Agent 未初始化")
-            
+
             async def list_bg_tasks():
                 await cli_agent.task_queue.start()
                 tasks = await cli_agent.task_queue.list_tasks()
                 return tasks
-            
+
             try:
-                loop = asyncio.get_event_loop()
-                if loop.is_running():
-                    tasks = asyncio.run_coroutine_threadsafe(list_bg_tasks(), loop).result()
-                else:
-                    tasks = loop.run_until_complete(list_bg_tasks())
+                loop = asyncio.get_running_loop()
+                tasks = asyncio.run_coroutine_threadsafe(list_bg_tasks(), loop).result(timeout=10)
             except RuntimeError:
-                tasks = asyncio.run(list_bg_tasks())
+                # 没有运行中的事件循环，创建新的
+                try:
+                    tasks = asyncio.run(list_bg_tasks())
+                except Exception as e:
+                    return CommandResult.error(f"获取任务列表失败: {e}")
             
             if not tasks:
                 return CommandResult.ok("暂无后台任务")
