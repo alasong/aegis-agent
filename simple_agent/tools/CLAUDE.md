@@ -1,4 +1,4 @@
-# AGENTS.md - 工具层（Tools Domain）
+# CLAUDE.md - 工具层（Tools Domain）
 
 > **优先级**：Domain（覆盖 Root）
 > **适用范围**：`simple_agent/tools/` 目录下所有代码
@@ -311,6 +311,6 @@ return ToolResult(
 ## 11. Non-goals
 
 本层不负责：
-- Agent 调度逻辑 → 见 `swarm/AGENTS.md`
-- 工具调用解析 → 见 `core/AGENTS.md`
-- API 暴露 → 见 `services/api/AGENTS.md`
+- Agent 调度逻辑 → 见 `swarm/CLAUDE.md`
+- 工具调用解析 → 见 `core/CLAUDE.md`
+- API 暴露 → 见 `services/api/CLAUDE.md`

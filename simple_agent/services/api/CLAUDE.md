@@ -1,4 +1,4 @@
-# AGENTS.md - API 服务层（Service）
+# CLAUDE.md - API 服务层（Service）
 
 > **优先级**：Service（覆盖 Domain 和 Root）
 > **适用范围**：`simple_agent/services/api/` 目录下所有代码
@@ -266,6 +266,6 @@ state = coordinator.load_increment("task_123", iteration=5)
 ## 11. Non-goals
 
 本层不负责：
-- Agent 逻辑 → 见 `core/AGENTS.md`
-- 任务调度 → 见 `swarm/AGENTS.md`
-- 工具实现 → 见 `tools/AGENTS.md`
+- Agent 逻辑 → 见 `core/CLAUDE.md`
+- 任务调度 → 见 `swarm/CLAUDE.md`
+- 工具实现 → 见 `tools/CLAUDE.md`

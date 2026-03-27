@@ -1,4 +1,4 @@
-# AGENTS.md - 核心层（Core Domain）
+# CLAUDE.md - 核心层（Core Domain）
 
 > **优先级**：Domain（覆盖 Root）
 > **适用范围**：`simple_agent/core/` 目录下所有代码
@@ -224,6 +224,6 @@ def test_agent_lifecycle():
 ## 8. Non-goals
 
 本层不负责：
-- Agent 池管理 → 见 `swarm/AGENTS.md`
-- 工具具体实现 → 见 `tools/AGENTS.md`
-- API 服务 → 见 `services/api/AGENTS.md`
+- Agent 池管理 → 见 `swarm/CLAUDE.md`
+- 工具具体实现 → 见 `tools/CLAUDE.md`
+- API 服务 → 见 `services/api/CLAUDE.md`

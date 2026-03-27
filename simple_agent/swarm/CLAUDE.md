@@ -1,4 +1,4 @@
-# AGENTS.md - 协作层（Swarm Domain）
+# CLAUDE.md - 协作层（Swarm Domain）
 
 > **优先级**：Domain（覆盖 Root）
 > **适用范围**：`simple_agent/swarm/` 目录下所有代码
@@ -256,6 +256,6 @@ class SwarmResult:
 ## 10. Non-goals
 
 本层不负责：
-- Agent 具体实现 → 见 `core/AGENTS.md`
-- 工具具体实现 → 见 `tools/AGENTS.md`
+- Agent 具体实现 → 见 `core/CLAUDE.md`
+- 工具具体实现 → 见 `tools/CLAUDE.md`
 - 任务内容分析 → 由 Agent 的 LLM 处理
