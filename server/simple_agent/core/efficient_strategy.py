@@ -7,6 +7,10 @@ Efficient Plan Strategy - 高效规划执行策略
 - 综合：1 次 LLM 调用，生成最终回复
 
 总计：2 次 LLM 调用（vs 原流程 5-10 次）
+
+增强：
+- 事实检查：集成 FactChecker，对输出进行验证
+- 置信度门禁：低置信度输出添加警告
 """
 
 import json
@@ -14,6 +18,7 @@ from typing import Optional, List, Dict, Any
 from dataclasses import dataclass
 
 from .strategies import ExecutionStrategy, ExecutionResult
+from ..security.fact_checker import FactChecker
 
 
 @dataclass
@@ -40,14 +45,17 @@ class EfficientPlanStrategy(ExecutionStrategy):
     vs 原流程 5-10 次
     """
 
-    def __init__(self, max_tool_output_length: int = 500):
+    def __init__(self, max_tool_output_length: int = 500, confidence_threshold: float = 0.7):
         """
         初始化高效规划策略
 
         Args:
             max_tool_output_length: 工具输出最大长度（用于格式化）
+            confidence_threshold: 置信度阈值，低于此值添加警告
         """
         self._max_tool_output_length = max_tool_output_length
+        self._confidence_threshold = confidence_threshold
+        self._fact_checker = FactChecker()
 
     async def execute(self, agent, task: str, verbose: bool = False) -> ExecutionResult:
         """
@@ -72,10 +80,15 @@ class EfficientPlanStrategy(ExecutionStrategy):
 
         # 无需工具，直接返回
         if not plan.needs_tools or not plan.tool_calls:
+            output = plan.direct_response or "我理解了您的问题。"
+
+            # 事实检查
+            fact_report = self._fact_checker.check(output)
+
             return ExecutionResult(
                 success=True,
-                output=plan.direct_response or "我理解了您的问题。",
-                confidence=0.9,
+                output=output,
+                confidence=fact_report.overall_confidence,
                 tool_calls=0,
                 iterations=1
             )
@@ -96,13 +109,27 @@ class EfficientPlanStrategy(ExecutionStrategy):
 
         final_output = await self._synthesize(agent, task, tool_results)
 
+        # Step 4: 事实检查 + 置信度门禁
+        fact_report = self._fact_checker.check(final_output)
+        confidence = fact_report.overall_confidence
+
+        if verbose:
+            print(f"[EfficientPlan] 事实检查: {fact_report.to_summary()}")
+
+        # 低置信度警告
+        if confidence < self._confidence_threshold:
+            warning = f"\n\n⚠️ **置信度较低 ({confidence:.0%})** - {fact_report.to_summary()}"
+            if fact_report.recommendations:
+                warning += f"\n建议: {', '.join(fact_report.recommendations[:3])}"
+            final_output = final_output + warning
+
         if verbose:
             print("[EfficientPlan] 完成")
 
         return ExecutionResult(
             success=True,
             output=final_output,
-            confidence=0.85,
+            confidence=confidence,
             tool_calls=len(plan.tool_calls),
             iterations=2  # 规划 + 综合
         )
