@@ -20,6 +20,51 @@ import argparse
 import time
 
 
+# CLI 命令列表（用于 Tab 补全）
+CLI_COMMANDS = [
+    # 会话管理
+    '/sessions', '/session', '/clear',
+    # Agent 管理
+    '/new', '/update', '/switch', '/list', '/info', '/save', '/load',
+    # 工作流
+    '/workflow',
+    # 调试
+    '/debug',
+    # 后台任务
+    '/bg', '/tasks', '/result', '/cancel', '/task_stats',
+    # 守护进程
+    '/start', '/stop', '/restart', '/status', '/logs', '/install-service',
+    # 其他
+    '/help', '/exit',
+]
+
+
+def setup_readline_completer():
+    """设置 readline 自动补全"""
+    try:
+        import gnureadline as readline
+    except ImportError:
+        try:
+            import readline
+        except ImportError:
+            return False
+
+    def completer(text, state):
+        """补全函数"""
+        try:
+            options = [cmd for cmd in CLI_COMMANDS if cmd.startswith(text)]
+            if state < len(options):
+                return options[state]
+            return None
+        except Exception:
+            return None
+
+    readline.set_completer(completer)
+    readline.set_completer_delims(' \t\n')
+    readline.parse_and_bind("tab: complete")
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description="Simple Agent CLI")
     parser.add_argument("input", nargs="?", help="任务描述")
@@ -66,6 +111,9 @@ def main():
 
 def interactive_mode(client: ApiClient):
     """交互模式"""
+    # 启用 Tab 补全
+    setup_readline_completer()
+
     print(f"\n{'='*50}")
     print("Simple Agent CLI - 交互模式")
     print(f"{'='*50}")
