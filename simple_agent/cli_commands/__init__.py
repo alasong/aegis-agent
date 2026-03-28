@@ -78,12 +78,21 @@ class CommandHandler(ABC):
 # 延迟导入各命令模块，避免循环依赖
 def get_session_commands() -> List[CommandHandler]:
     """获取会话管理命令"""
-    from .session_cmds import SessionCommand, SessionListCommand, SessionNewCommand, SessionDelCommand
+    from .session_cmds import (
+        SessionCommand, SessionListCommand, SessionNewCommand, SessionDelCommand,
+        SessionContinueCommand, SessionPromoteCommand, SessionHistoryCommand,
+        SessionEndCommand, ClearCommand
+    )
     return [
         SessionCommand(),
         SessionListCommand(),
         SessionNewCommand(),
-        SessionDelCommand()
+        SessionDelCommand(),
+        SessionContinueCommand(),
+        SessionPromoteCommand(),
+        SessionHistoryCommand(),
+        SessionEndCommand(),
+        ClearCommand(),
     ]
 
 

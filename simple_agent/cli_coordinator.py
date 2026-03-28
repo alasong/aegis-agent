@@ -181,48 +181,55 @@ class CommandRouter:
 
 
 class SessionManager:
-    """会话管理器"""
-    
+    """会话管理器 - 使用 SessionOutputManager
+
+    统一的会话管理，支持:
+    - 临时会话 vs 持久化会话
+    - 会话继续交互
+    - 输出基于会话组织
+    """
+
     def __init__(self):
-        self._current_session: Optional[str] = None
-        self._session_history: Dict[str, Any] = {}
-    
+        from simple_agent.core.session_output import get_session_output_manager
+        self._manager = get_session_output_manager()
+
     def get_current(self) -> str:
         """获取当前会话名称"""
-        return self._current_session or "default"
-    
-    def switch(self, session_name: str, agent: Any) -> bool:
-        """切换会话"""
-        try:
-            from simple_agent.core.session import switch_session as core_switch
-            
-            if core_switch(session_name, agent):
-                self._current_session = session_name
-                return True
-            return False
-        except Exception:
-            return False
-    
-    def create(self, session_name: str, agent: Any) -> bool:
+        session = self._manager.get_current_session()
+        return session.session_id if session else "default"
+
+    def create(self, session_name: str, persistent: bool = False) -> bool:
         """创建新会话"""
-        return self.switch(session_name, agent)
-    
+        from simple_agent.core.session_output import SessionType
+        session_type = SessionType.PERSISTENT if persistent else SessionType.TEMPORARY
+        session = self._manager.create_session(session_type, session_name)
+        return session is not None
+
+    def switch(self, session_name: str, agent: Any = None) -> bool:
+        """切换会话"""
+        return self._manager.switch_session(session_name)
+
     def delete(self, session_name: str) -> bool:
         """删除会话"""
-        try:
-            from simple_agent.core.session import get_session_manager
-            manager = get_session_manager()
-            return manager.delete(session_name)
-        except Exception:
-            return False
-    
+        return self._manager.delete_session(session_name)
+
     def list_all(self) -> List[str]:
         """列出所有会话"""
-        try:
-            from simple_agent.core.session import list_sessions
-            return list_sessions()
-        except Exception:
-            return []
+        sessions = self._manager.list_sessions()
+        return [s["session_id"] for s in sessions]
+
+    def promote(self, session_id: Optional[str] = None) -> bool:
+        """将临时会话升级为持久化会话"""
+        return self._manager.promote_to_persistent(session_id)
+
+    def continue_session(self, session_id: str, message: str, agent: Any) -> Any:
+        """继续会话交互"""
+        return self._manager.continue_session(session_id, message, agent)
+
+    def save_output(self, task_id: str, input_text: str, result: str,
+                    files: Optional[List[str]] = None) -> str:
+        """保存任务输出"""
+        return self._manager.save_output(task_id, input_text, result, files)
 
 
 class OutputManager:
@@ -315,12 +322,15 @@ class CLICoordinator:
     
     def initialize(self):
         """初始化协调器"""
-        # 加载默认会话
+        # 创建默认会话（使用新的会话输出管理器）
         try:
-            from simple_agent.core.session import load_session
-            load_session("default", self.context.cli_agent.agent)
+            from simple_agent.core.session_output import get_session_output_manager, SessionType
+            manager = get_session_output_manager()
+            # 如果没有当前会话，创建一个临时会话
+            if not manager.get_current_session():
+                manager.create_session(SessionType.TEMPORARY, "default")
         except Exception as e:
-            print(f"[警告] 加载默认会话失败：{e}")
+            print(f"[警告] 初始化会话失败：{e}")
         
         # 初始化增强型 Agent（阶段 1 功能）
         try:

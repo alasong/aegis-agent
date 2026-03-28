@@ -75,22 +75,21 @@ CREATED → ACTIVE → IDLE → EXPIRED
 ### 3.2 会话存储
 
 ```python
-from simple_agent.services.session_store import SessionStore
+from simple_agent.core.session_output import SessionOutputManager, SessionType
 
-store = SessionStore()
+manager = SessionOutputManager()
 
 # 创建会话
-session_id = store.create(user_id="user1")
+session = manager.create_session(SessionType.PERSISTENT, "user1_session")
 
 # 获取会话
-session = store.get(session_id)
+session = manager.get_session(session_id)
 
-# 更新会话
-store.update(session_id, {"messages": [...]})
+# 保存输出
+manager.save_output(task_id, input_text, result)
 
-# 过期检查
-if session.is_expired():
-    store.delete(session_id)
+# 继续会话
+manager.continue_session(session_id, message, agent)
 ```
 
 ### 3.3 会话过期

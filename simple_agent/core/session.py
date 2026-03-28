@@ -1,6 +1,20 @@
 """
 Session Manager - 会话持久化管理
 
+.. deprecated:: 2.0.0
+    请使用 :mod:`simple_agent.core.session_output` 替代。
+
+    迁移指南:
+    - SessionManager → SessionOutputManager
+    - session.save() → manager.save_output()
+    - session.load() → manager.get_session()
+    - session.switch() → manager.switch_session()
+
+新的会话系统支持:
+- 临时会话（内存）vs 持久化会话（磁盘）
+- 会话继续交互
+- 统一的输出管理
+
 用途:
 - 将 Agent.memory 持久化到磁盘
 - 支持多会话切换
@@ -8,12 +22,14 @@ Session Manager - 会话持久化管理
 
 使用:
   from simple_agent.core.session import SessionManager
-  
+
   sessions = SessionManager()
   sessions.load("default", agent)  # 加载会话到 agent
   sessions.save("default", agent)  # 保存 agent 记忆到会话
   sessions.switch("new_session")   # 切换会话
 """
+
+import warnings
 
 import json
 import os
@@ -25,13 +41,23 @@ from typing import Optional, List, Dict
 from simple_agent.core.config_loader import get_config
 
 class SessionManager:
-    """会话管理器 - 管理多个会话的持久化"""
-    
+    """会话管理器 - 管理多个会话的持久化
+
+    .. deprecated:: 2.0.0
+        请使用 simple_agent.core.session_output.SessionOutputManager 替代。
+    """
+
     def __init__(self, storage_dir: Optional[str] = None):
         """
         Args:
             storage_dir: 存储目录，默认从配置文件加载
         """
+        warnings.warn(
+            "SessionManager 已废弃，请使用 SessionOutputManager 替代。"
+            "详见 simple_agent.core.session_output 模块。",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         if storage_dir:
             self.storage_dir = Path(storage_dir)
         else:

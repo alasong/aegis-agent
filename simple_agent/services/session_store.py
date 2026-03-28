@@ -1,11 +1,27 @@
 """
 Session Store - 会话持久化存储
 
+.. deprecated:: 2.0.0
+    请使用 :mod:`simple_agent.core.session_output` 替代。
+
+    迁移指南:
+    - SessionStore → SessionOutputManager
+    - create_task() → save_output()
+    - get_task() → get_session().tasks[task_id]
+    - list_tasks() → list_sessions()
+
+新的会话系统支持:
+- 临时会话（内存）vs 持久化会话（磁盘）
+- 会话继续交互
+- 统一的输出管理
+
 支持:
 - 任务状态持久化
 - 会话恢复（重启后）
 - JSON 文件存储
 """
+
+import warnings
 
 import json
 import os
@@ -40,9 +56,19 @@ class SessionTask:
 
 
 class SessionStore:
-    """会话持久化存储"""
+    """会话持久化存储
+
+    .. deprecated:: 2.0.0
+        请使用 simple_agent.core.session_output.SessionOutputManager 替代。
+    """
 
     def __init__(self, storage_dir: Optional[str] = None):
+        warnings.warn(
+            "SessionStore 已废弃，请使用 SessionOutputManager 替代。"
+            "详见 simple_agent.core.session_output 模块。",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         self._storage_dir = storage_dir or self._default_storage_dir()
         self._sessions: Dict[str, SessionTask] = {}
         self._ensure_storage_dir()

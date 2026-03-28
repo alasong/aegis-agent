@@ -43,7 +43,7 @@ from simple_agent.services.websocket import (
     WebSocketMessage,
 )
 
-# 会话存储
+# 会话存储（已废弃，使用 core.session_output）
 from simple_agent.services.session_store import (
     get_store,
     init_store,

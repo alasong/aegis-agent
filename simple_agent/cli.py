@@ -418,10 +418,15 @@ def interactive_mode(coordinator: CLICoordinator):
             print(result[:500] + "..." if len(str(result)) > 500 else result)
             print(f"{'='*60}")
         
-        # 保存会话
+        # 保存会话（使用新的会话输出管理器）
         try:
-            from simple_agent.core.session import save_session
-            save_session("default", coordinator.context.cli_agent.agent)
+            from simple_agent.core.session_output import get_session_output_manager
+            manager = get_session_output_manager()
+            session = manager.get_current_session()
+            if session and hasattr(coordinator.context.cli_agent.agent, 'memory'):
+                # 保存记忆到会话
+                if hasattr(coordinator.context.cli_agent.agent.memory, 'get_messages'):
+                    manager.save_memory(coordinator.context.cli_agent.agent.memory.get_messages())
         except Exception:
             pass
 

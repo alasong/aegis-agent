@@ -115,6 +115,16 @@ from .processing_path_selector import (
     create_selector_with_config,
 )
 
+# 会话输出管理
+from .session_output import (
+    SessionType,
+    Session,
+    TaskOutput,
+    SessionOutputManager,
+    get_session_output_manager,
+    reset_manager,
+)
+
 __all__ = [
     # 核心组件
     "BaseTool",
@@ -174,6 +184,13 @@ __all__ = [
     "PathSelectionConfig",
     "create_default_selector",
     "create_selector_with_config",
+    # 会话输出管理
+    "SessionType",
+    "Session",
+    "TaskOutput",
+    "SessionOutputManager",
+    "get_session_output_manager",
+    "reset_manager",
     # 调试支持
     "enable_debug",
     "disable_debug",
