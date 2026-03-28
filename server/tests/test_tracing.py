@@ -1,4 +1,4 @@
-from simple_agent.core.debug import (
+from simple_agent.dev.debug import (
     DebugTracer,
     TraceEventType,
     create_debug_tracer

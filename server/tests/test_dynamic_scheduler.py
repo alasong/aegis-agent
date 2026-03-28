@@ -14,7 +14,7 @@ import time
 from typing import List, Dict, Any
 
 # 被测试模块
-from scheduler.scheduler import (
+from simple_agent.swarm.scheduler.scheduler import (
     DynamicScheduler,
     AgentInfo,
     ScheduledTask,
@@ -581,7 +581,7 @@ class TestHelperFunctions:
         """测试从图创建任务"""
         # 这里需要 dependency_graph 的 TaskGraph
         # 简化测试
-        from core.dependency_graph import TaskGraph
+        from simple_agent.core.dependency_graph import TaskGraph
 
         graph = TaskGraph()
         graph.add_task("t1", "Task 1", "Description 1", agent_type="developer")

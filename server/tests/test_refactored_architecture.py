@@ -35,7 +35,7 @@ class MockTool:
     description = "A mock tool"
 
     def execute(self, **kwargs):
-        from core.tool import ToolResult
+        from simple_agent.core.tool import ToolResult
         return ToolResult(success=True, output="Mock result")
 
 
@@ -44,17 +44,17 @@ class TestAgentUnified(unittest.TestCase):
 
     def test_agent_import(self):
         """测试 1: Agent 导入"""
-        from core.agent import Agent
+        from simple_agent.core.agent import Agent
         self.assertIsNotNone(Agent)
 
     def test_agent_error_enhancer_import(self):
         """测试 2: AgentErrorEnhancer 导入"""
-        from core.agent import AgentErrorEnhancer
+        from simple_agent.core.agent import AgentErrorEnhancer
         self.assertIsNotNone(AgentErrorEnhancer)
 
     def test_agent_creation(self):
         """测试 3: Agent 创建"""
-        from core.agent import Agent
+        from simple_agent.core.agent import Agent
 
         llm = MockLLM()
         agent = Agent(llm=llm, name="TestAgent")
@@ -65,7 +65,7 @@ class TestAgentUnified(unittest.TestCase):
 
     def test_agent_serialization(self):
         """测试 4: Agent 序列化"""
-        from core.agent import Agent
+        from simple_agent.core.agent import Agent
 
         llm = MockLLM()
         agent = Agent(llm=llm, name="TestAgent")
@@ -79,7 +79,7 @@ class TestAgentUnified(unittest.TestCase):
 
     def test_agent_clone(self):
         """测试 5: Agent 克隆"""
-        from core.agent import Agent
+        from simple_agent.core.agent import Agent
 
         llm = MockLLM()
         original = Agent(llm=llm, name="Original", instance_id="orig-1")
@@ -98,7 +98,7 @@ class TestStrategyPattern(unittest.TestCase):
 
     def test_strategies_import(self):
         """测试 1: 策略导入"""
-        from core.strategies import (
+        from simple_agent.core.strategies import (
             ExecutionStrategy,
             DirectStrategy,
             PlanReflectStrategy,
@@ -110,7 +110,7 @@ class TestStrategyPattern(unittest.TestCase):
 
     def test_strategy_execution(self):
         """测试 2: 策略执行"""
-        from core.strategies import DirectStrategy
+        from simple_agent.core.strategies import DirectStrategy
 
         strategy = DirectStrategy()
         # 策略应该可以被实例化
@@ -122,7 +122,7 @@ class TestWorkflowGenerator(unittest.TestCase):
 
     def test_workflow_generator_import(self):
         """测试 1: 工作流生成器导入"""
-        from core.workflow_generator import WorkflowGenerator
+        from simple_agent.swarm.scheduler.workflow_generator import WorkflowGenerator
         self.assertIsNotNone(WorkflowGenerator)
 
 
@@ -131,7 +131,7 @@ class TestAsyncAgentAdapter(unittest.TestCase):
 
     def test_async_adapter_import(self):
         """测试 1: 异步适配器导入"""
-        from core.async_adapter import AsyncAgentAdapter
+        from simple_agent.core.async_adapter import AsyncAgentAdapter
         self.assertIsNotNone(AsyncAgentAdapter)
 
 
@@ -160,7 +160,7 @@ class TestArchitectureIntegration(unittest.TestCase):
     def test_no_circular_dependency(self):
         """测试 2: 无循环依赖"""
         from core import Agent
-        from core.resource import repo
+        from simple_agent.core.resource import repo
 
         try:
             # 尝试创建 Agent

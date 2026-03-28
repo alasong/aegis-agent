@@ -13,8 +13,8 @@ import asyncio
 from unittest.mock import Mock, AsyncMock, patch
 
 # 质量检查器测试
-from core.quality_checker import QualityChecker, create_checker, QualityReport
-from core.feedback_evaluator import FeedbackEvaluator, FeedbackQuality, create_evaluator
+from simple_agent.swarm.quality.checker import QualityChecker, create_checker, QualityReport
+from simple_agent.swarm.quality.evaluator import FeedbackEvaluator, FeedbackQuality, create_evaluator
 
 
 def run_async(coro):
@@ -226,7 +226,7 @@ class TestPairProgrammingEnhanced:
 
     def test_pair_programming_feedback_evaluation_enabled(self):
         """测试结对编程反馈质量评估启用"""
-        from swarm.collaboration_patterns import PairProgramming
+        from simple_agent.swarm.collaboration_patterns import PairProgramming
 
         driver = Mock()
         driver.name = "Driver"
@@ -244,7 +244,7 @@ class TestPairProgrammingEnhanced:
 
     def test_pair_programming_feedback_evaluation_disabled(self):
         """测试结对编程反馈质量评估禁用"""
-        from swarm.collaboration_patterns import PairProgramming
+        from simple_agent.swarm.collaboration_patterns import PairProgramming
 
         driver = Mock()
         driver.name = "Driver"
@@ -262,7 +262,7 @@ class TestPairProgrammingEnhanced:
 
     def test_evaluate_feedback_quality(self):
         """测试反馈质量评估方法"""
-        from swarm.collaboration_patterns import PairProgramming, FeedbackQuality
+        from simple_agent.swarm.collaboration_patterns import PairProgramming, FeedbackQuality
 
         driver = Mock()
         driver.name = "Driver"
@@ -285,7 +285,7 @@ class TestPairProgrammingEnhanced:
 
     def test_should_reject_feedback(self):
         """测试反馈拒绝逻辑"""
-        from swarm.collaboration_patterns import PairProgramming, FeedbackQuality
+        from simple_agent.swarm.collaboration_patterns import PairProgramming, FeedbackQuality
 
         driver = Mock()
         driver.name = "Driver"
@@ -309,7 +309,7 @@ class TestPairProgrammingEnhanced:
 
     def test_get_feedback_improvement_prompt(self):
         """测试生成反馈改进提示"""
-        from swarm.collaboration_patterns import PairProgramming, FeedbackQuality
+        from simple_agent.swarm.collaboration_patterns import PairProgramming, FeedbackQuality
 
         driver = Mock()
         driver.name = "Driver"
@@ -330,7 +330,7 @@ class TestIterativeOptimizer:
 
     def test_optimizer_creation(self):
         """测试创建迭代优化器"""
-        from swarm.iterative_optimizer import IterativeOptimizer
+        from simple_agent.swarm.iterative_optimizer import IterativeOptimizer
 
         optimizer = IterativeOptimizer(agents=[Mock()], max_iterations=3)
         assert optimizer is not None
@@ -338,7 +338,7 @@ class TestIterativeOptimizer:
 
     def test_optimizer_with_quality_threshold(self):
         """测试带质量阈值的迭代优化器"""
-        from swarm.iterative_optimizer import IterativeOptimizer
+        from simple_agent.swarm.iterative_optimizer import IterativeOptimizer
 
         optimizer = IterativeOptimizer(
             agents=[Mock()],
@@ -349,7 +349,7 @@ class TestIterativeOptimizer:
 
     def test_normalize_score_raw(self):
         """测试分数归一化 (原始分数)"""
-        from swarm.iterative_optimizer import IterativeOptimizer
+        from simple_agent.swarm.iterative_optimizer import IterativeOptimizer
 
         optimizer = IterativeOptimizer(agents=[], score_type="raw")
 
@@ -362,7 +362,7 @@ class TestIterativeOptimizer:
 
     def test_normalize_score_normalized(self):
         """测试分数归一化 (已归一化)"""
-        from swarm.iterative_optimizer import IterativeOptimizer
+        from simple_agent.swarm.iterative_optimizer import IterativeOptimizer
 
         optimizer = IterativeOptimizer(agents=[], score_type="normalized")
 
@@ -374,7 +374,7 @@ class TestIterativeOptimizer:
 
     def test_extract_improvements(self):
         """测试提取改进建议"""
-        from swarm.iterative_optimizer import IterativeOptimizer
+        from simple_agent.swarm.iterative_optimizer import IterativeOptimizer
 
         optimizer = IterativeOptimizer(agents=[])
 
@@ -390,7 +390,7 @@ class TestIterativeOptimizer:
 
     def test_extract_improvements_with_bullets(self):
         """测试提取改进建议 (项目符号)"""
-        from swarm.iterative_optimizer import IterativeOptimizer
+        from simple_agent.swarm.iterative_optimizer import IterativeOptimizer
 
         optimizer = IterativeOptimizer(agents=[])
 
@@ -445,8 +445,8 @@ def calculate_average(numbers):
 
     def test_feedback_quality_enum_values(self):
         """测试反馈质量枚举值"""
-        from swarm.collaboration_patterns import FeedbackQuality as PatternFeedbackQuality
-        from core.feedback_evaluator import FeedbackQuality as CoreFeedbackQuality
+        from simple_agent.swarm.collaboration_patterns import FeedbackQuality as PatternFeedbackQuality
+        from simple_agent.swarm.quality.evaluator import FeedbackQuality as CoreFeedbackQuality
 
         # 确保两个模块的枚举值一致
         pattern_values = set(q.value for q in PatternFeedbackQuality)

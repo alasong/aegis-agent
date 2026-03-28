@@ -170,7 +170,7 @@ class Agent:
             执行结果
         """
         import time
-        from .debug import tracker
+        from simple_agent.dev.debug import tracker
 
         # 调试跟踪
         debug_record = None

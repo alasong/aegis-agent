@@ -3,7 +3,7 @@ from typing import Optional, List, Dict, Any
 from datetime import datetime
 
 from .auth import verify_api_key
-from simple_agent.core.debug import tracker
+from simple_agent.dev.debug import tracker
 
 router = APIRouter()
 
@@ -31,7 +31,7 @@ async def get_debug_trace(
     # 解析事件类型
     event_type_list = None
     if event_types:
-        from simple_agent.core.debug import TraceEventType
+        from simple_agent.dev.debug import TraceEventType
         event_type_list = []
         for et in event_types.split(','):
             try:
@@ -67,7 +67,7 @@ async def enable_debug(
     api_key: str = Depends(verify_api_key)
 ):
     """启用调试"""
-    from simple_agent.core.debug import enable_debug
+    from simple_agent.dev.debug import enable_debug
     enable_debug()
     return {"status": "debug_enabled"}
 
@@ -76,7 +76,7 @@ async def disable_debug(
     api_key: str = Depends(verify_api_key)
 ):
     """禁用调试"""
-    from simple_agent.core.debug import disable_debug
+    from simple_agent.dev.debug import disable_debug
     disable_debug()
     return {"status": "debug_disabled"}
 

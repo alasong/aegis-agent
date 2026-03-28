@@ -21,7 +21,7 @@ class TestAPIModels:
 
     def test_agent_run_request(self):
         """测试 AgentRunRequest 模型"""
-        from core.api_models import AgentRunRequest, TaskStatus
+        from simple_agent.services.api.models import AgentRunRequest, TaskStatus
 
         request = AgentRunRequest(
             agent_name="developer",
@@ -36,7 +36,7 @@ class TestAPIModels:
 
     def test_task_status_response(self):
         """测试 TaskStatusResponse 模型"""
-        from core.api_models import TaskStatusResponse, TaskStatus
+        from simple_agent.services.api.models import TaskStatusResponse, TaskStatus
         from datetime import datetime
 
         response = TaskStatusResponse(
@@ -55,7 +55,7 @@ class TestAPIModels:
 
     def test_metrics_response(self):
         """测试 MetricsResponse 模型"""
-        from core.api_models import MetricsResponse
+        from simple_agent.services.api.models import MetricsResponse
 
         response = MetricsResponse(
             total_tasks=100,
@@ -78,7 +78,7 @@ class TestAPIAuth:
 
     def test_api_key_generation(self):
         """测试 API Key 生成"""
-        from core.api_auth import APIAuth
+        from simple_agent.services.api.auth import APIAuth
         import tempfile
         import os
 
@@ -100,7 +100,7 @@ class TestAPIAuth:
 
     def test_api_key_validation(self):
         """测试 API Key 验证"""
-        from core.api_auth import APIAuth
+        from simple_agent.services.api.auth import APIAuth
         import tempfile
         import os
 
@@ -126,7 +126,7 @@ class TestAPIAuth:
 
     def test_rate_limiter(self):
         """测试速率限制器"""
-        from core.api_auth import RateLimiter
+        from simple_agent.services.api.auth import RateLimiter
 
         limiter = RateLimiter()
         test_key = "test-rate-limit"  # 测试用标识符
@@ -144,7 +144,7 @@ class TestUsageTracker:
 
     def test_task_usage_tracking(self):
         """测试任务用量追踪"""
-        from core.usage_tracker import UsageTracker
+        from simple_agent.services.api.usage_tracker import UsageTracker
         import tempfile
         import os
 
@@ -177,7 +177,7 @@ class TestUsageTracker:
 
     def test_total_usage(self):
         """测试总用量统计"""
-        from core.usage_tracker import UsageTracker
+        from simple_agent.services.api.usage_tracker import UsageTracker
         import tempfile
         import os
 
@@ -209,7 +209,7 @@ class TestSessionStore:
 
     def test_create_and_get_task(self):
         """测试创建和获取任务"""
-        from core.session_store import SessionStore
+        from simple_agent.services.session_store import SessionStore
         import tempfile
         import os
 
@@ -229,8 +229,8 @@ class TestSessionStore:
 
     def test_update_task_status(self):
         """测试更新任务状态"""
-        from core.session_store import SessionStore
-        from core.api_models import TaskStatus
+        from simple_agent.services.session_store import SessionStore
+        from simple_agent.services.api.models import TaskStatus
         import tempfile
         import os
 
@@ -251,8 +251,8 @@ class TestSessionStore:
 
     def test_list_tasks(self):
         """测试列出任务"""
-        from core.session_store import SessionStore
-        from core.api_models import TaskStatus
+        from simple_agent.services.session_store import SessionStore
+        from simple_agent.services.api.models import TaskStatus
         import tempfile
         import os
 
@@ -272,7 +272,7 @@ class TestDaemonManager:
 
     def test_daemon_status(self):
         """测试守护进程状态检查"""
-        from core.daemon import DaemonManager
+        from simple_agent.services.daemon import DaemonManager
 
         daemon = DaemonManager(name="test-daemon")
         status = daemon.status()
@@ -284,7 +284,7 @@ class TestDaemonManager:
 
     def test_pid_file_management(self):
         """测试 PID 文件管理"""
-        from core.daemon import DaemonManager
+        from simple_agent.services.daemon import DaemonManager
         import tempfile
         import os
 
@@ -303,7 +303,7 @@ class TestAPIRoutes:
 
     def test_health_endpoint_mock(self):
         """测试健康检查端点（Mock）"""
-        from core.api_server import create_app
+        from simple_agent.services.api.server import create_app
         from fastapi.testclient import TestClient
 
         app = create_app()
@@ -320,7 +320,7 @@ class TestAPIRoutes:
         """测试 Agent 运行端点（Mock）"""
         # 这个测试比较复杂，因为涉及认证和后台任务
         # 简化为验证端点存在性
-        from core.api_server import create_app
+        from simple_agent.services.api.server import create_app
         from fastapi.testclient import TestClient
 
         app = create_app()
@@ -338,13 +338,13 @@ class TestAPIRoutes:
 
     def test_task_status_endpoint_mock(self):
         """测试任务状态端点（Mock）"""
-        from core.api_server import create_app
-        from core.api_models import TaskStatus
+        from simple_agent.services.api.server import create_app
+        from simple_agent.services.api.models import TaskStatus
         from datetime import datetime
         from fastapi.testclient import TestClient
 
         # 访问 router 模块中的 _tasks
-        import core.api_routes as api_routes
+        import simple_agent.services.api.routes as api_routes
 
         # 添加一个测试任务
         test_task_id = "test-001"
@@ -378,7 +378,7 @@ class TestWebSocketServer:
 
     def test_connection_manager(self):
         """测试连接管理器"""
-        from core.websocket_server import ConnectionManager, WebSocketMessage
+        from simple_agent.services.websocket import ConnectionManager, WebSocketMessage
 
         manager = ConnectionManager()
 
@@ -388,7 +388,7 @@ class TestWebSocketServer:
 
     def test_websocket_message(self):
         """测试 WebSocket 消息"""
-        from core.websocket_server import WebSocketMessage
+        from simple_agent.services.websocket import WebSocketMessage
         import json
 
         message = WebSocketMessage(

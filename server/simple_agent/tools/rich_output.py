@@ -9,8 +9,8 @@
 - 任务状态可视化
 
 使用示例:
-    from simple_agent.core.rich_output import RichOutput
-    
+    from simple_agent.tools.rich_output import RichOutput
+
     rich = RichOutput()
     rich.show_swarm_result(result)
     rich.show_task_table(tasks)

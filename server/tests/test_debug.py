@@ -8,12 +8,12 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from core import (
-    Agent, Workflow, 
+from simple_agent.core import (
+    Agent, Workflow,
     enable_debug, disable_debug,
     print_debug_summary, get_debug_summary
 )
-from core.llm import OpenAILLM
+from simple_agent.core.llm import OpenAILLM
 
 
 class MockLLM:

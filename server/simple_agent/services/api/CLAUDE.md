@@ -75,7 +75,7 @@ CREATED → ACTIVE → IDLE → EXPIRED
 ### 3.2 会话存储
 
 ```python
-from simple_agent.core.session_output import SessionOutputManager, SessionType
+from simple_agent.services.session_output import SessionOutputManager, SessionType
 
 manager = SessionOutputManager()
 

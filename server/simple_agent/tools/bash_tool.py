@@ -30,7 +30,7 @@ except ImportError:
 
 # 集成深度安全防护模块
 try:
-    from simple_agent.core.script_security import (
+    from simple_agent.security.script_security import (
         SecurityAuditor,
         SecurityLevel,
         PermissionLevel,

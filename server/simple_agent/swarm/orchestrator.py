@@ -197,7 +197,7 @@ class SwarmOrchestrator:
             # 富文本输出
             if self.use_rich_output:
                 try:
-                    from simple_agent.core.rich_output import RichOutput
+                    from simple_agent.tools.rich_output import RichOutput
                     self._rich_output = RichOutput()
                 except ImportError:
                     self._rich_output = None

@@ -11,8 +11,8 @@ import os
 # 添加项目路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from core.task_handle import TaskHandle, TaskStatus, TaskStatusEnum, generate_task_id
-from core.task_queue import TaskQueue, get_global_task_queue
+from simple_agent.core.task_handle import TaskHandle, TaskStatus, TaskStatusEnum, generate_task_id
+from simple_agent.swarm.task_queue import TaskQueue, get_global_task_queue
 
 
 def print_test(name: str, passed: bool, details: str = ""):

@@ -22,8 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 def create_test_agent():
     """创建测试用 Agent"""
-    from core.agent import Agent
-    from core.llm import get_llm
+    from simple_agent.core.agent import Agent
+    from simple_agent.core.llm import get_llm
 
     llm = get_llm()
     return Agent(

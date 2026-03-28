@@ -4,7 +4,7 @@ Tests for flow_tracer module
 
 import pytest
 from datetime import datetime
-from simple_agent.core.flow_tracer import (
+from simple_agent.dev.flow_tracer import (
     FlowTracer,
     FlowEventType,
     FlowEvent,

@@ -10,7 +10,7 @@ import time
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock, patch
 
-from core.task_scheduler import (
+from simple_agent.swarm.task_scheduler import (
     TaskScheduler,
     ScheduledTask,
     ScheduleType,

@@ -141,7 +141,7 @@ class TaskCoordinator:
 
         try:
             # === 1. 获取/创建 Session ===
-            from simple_agent.core.session_output import (
+            from simple_agent.services.session_output import (
                 get_session_output_manager,
                 SessionType,
             )

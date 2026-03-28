@@ -2,7 +2,7 @@
 Session Manager - 会话持久化管理
 
 .. deprecated:: 2.0.0
-    请使用 :mod:`simple_agent.core.session_output` 替代。
+    请使用 :mod:`simple_agent.services.session_output` 替代。
 
     迁移指南:
     - SessionManager → SessionOutputManager
@@ -21,7 +21,7 @@ Session Manager - 会话持久化管理
 - 不替代 Agent.memory，而是其存储后端
 
 使用:
-  from simple_agent.core.session import SessionManager
+  from simple_agent.services.session import SessionManager
 
   sessions = SessionManager()
   sessions.load("default", agent)  # 加载会话到 agent
@@ -44,7 +44,7 @@ class SessionManager:
     """会话管理器 - 管理多个会话的持久化
 
     .. deprecated:: 2.0.0
-        请使用 simple_agent.core.session_output.SessionOutputManager 替代。
+        请使用 simple_agent.services.session_output.SessionOutputManager 替代。
     """
 
     def __init__(self, storage_dir: Optional[str] = None):
@@ -54,7 +54,7 @@ class SessionManager:
         """
         warnings.warn(
             "SessionManager 已废弃，请使用 SessionOutputManager 替代。"
-            "详见 simple_agent.core.session_output 模块。",
+            "详见 simple_agent.services.session_output 模块。",
             DeprecationWarning,
             stacklevel=2,
         )

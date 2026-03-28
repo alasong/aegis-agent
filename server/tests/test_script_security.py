@@ -10,7 +10,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from core.script_security import (
+from simple_agent.security.script_security import (
     SecurityAuditor,
     SecurityConfig,
     SecurityLevel,

@@ -235,7 +235,7 @@ def create_auto_review_callback() -> ReviewCallback:
 def should_confirm_command(command: str) -> bool:
     """判断命令是否需要确认（基于安全级别）"""
     # 这里可以集成 script_security 的审计
-    from simple_agent.core.script_security import quick_audit, SecurityLevel
+    from simple_agent.security.script_security import quick_audit, SecurityLevel
 
     try:
         result = quick_audit(command)

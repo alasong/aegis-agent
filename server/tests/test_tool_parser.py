@@ -5,7 +5,7 @@
 import sys
 sys.path.insert(0, '/home/song/simple-agent')
 
-from core.tool_parser import ToolCallParser
+from simple_agent.core.tool_parser import ToolCallParser
 
 
 def test_python_like():

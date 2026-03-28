@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 import unittest
-from simple_agent.core.debug import DebugTracer, TraceEventType, get_debug_summary
+from simple_agent.dev.debug import DebugTracer, TraceEventType, get_debug_summary
 
 class TestVisualDebugging(unittest.TestCase):
     

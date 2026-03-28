@@ -20,7 +20,7 @@ output/
 └── temp/                        # 临时会话（内存中）
 
 用法:
-  from simple_agent.core.session_output import SessionOutputManager, SessionType
+  from simple_agent.services.session_output import SessionOutputManager, SessionType
 
   manager = SessionOutputManager()
 

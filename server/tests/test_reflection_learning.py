@@ -20,7 +20,7 @@ class TestExecutionRecorder:
 
     def test_start_recording(self, tmp_path):
         """测试开始记录"""
-        from core.reflection_learning import ExecutionRecorder
+        from simple_agent.core.resilience.reflection_learning import ExecutionRecorder
 
         recorder = ExecutionRecorder(storage_dir=str(tmp_path))
         record_id = recorder.start_recording("TestWorkflow", "测试任务")
@@ -30,7 +30,7 @@ class TestExecutionRecorder:
 
     def test_record_step(self, tmp_path):
         """测试记录步骤"""
-        from core.reflection_learning import ExecutionRecorder
+        from simple_agent.core.resilience.reflection_learning import ExecutionRecorder
 
         recorder = ExecutionRecorder(storage_dir=str(tmp_path))
         recorder.start_recording("TestWorkflow", "测试任务")
@@ -55,7 +55,7 @@ class TestExecutionRecorder:
 
     def test_finish_recording(self, tmp_path):
         """测试结束记录"""
-        from core.reflection_learning import ExecutionRecorder
+        from simple_agent.core.resilience.reflection_learning import ExecutionRecorder
 
         recorder = ExecutionRecorder(storage_dir=str(tmp_path))
         recorder.start_recording("TestWorkflow", "测试任务")
@@ -78,7 +78,7 @@ class TestPerformanceAnalyzer:
 
     def test_analyze_slow_steps(self):
         """测试慢步骤识别"""
-        from core.reflection_learning import (
+        from simple_agent.core.resilience.reflection_learning import (
             PerformanceAnalyzer, ExecutionRecord, StepMetrics
         )
 
@@ -138,7 +138,7 @@ class TestPerformanceAnalyzer:
 
     def test_analyze_long_chain(self):
         """测试长链路识别"""
-        from core.reflection_learning import (
+        from simple_agent.core.resilience.reflection_learning import (
             PerformanceAnalyzer, ExecutionRecord, StepMetrics
         )
 
@@ -186,7 +186,7 @@ class TestPerformanceAnalyzer:
 
     def test_calculate_stats(self):
         """测试统计计算"""
-        from core.reflection_learning import (
+        from simple_agent.core.resilience.reflection_learning import (
             PerformanceAnalyzer, ExecutionRecord, StepMetrics
         )
 
@@ -225,7 +225,7 @@ class TestOptimizationSuggester:
 
     def test_generate_suggestions(self):
         """测试生成优化建议"""
-        from core.reflection_learning import (
+        from simple_agent.core.resilience.reflection_learning import (
             OptimizationSuggester, Bottleneck, BottleneckType
         )
 
@@ -260,7 +260,7 @@ class TestOptimizationSuggester:
 
     def test_generate_summary(self):
         """测试生成优化总结"""
-        from core.reflection_learning import (
+        from simple_agent.core.resilience.reflection_learning import (
             OptimizationSuggester, Bottleneck, BottleneckType,
             OptimizationSuggestion, OptimizationType, ExecutionRecord
         )
@@ -303,7 +303,7 @@ class TestExperienceStore:
 
     def test_store_and_find_experience(self, tmp_path):
         """测试存储和查找经验"""
-        from core.reflection_learning import ExperienceStore
+        from simple_agent.core.resilience.reflection_learning import ExperienceStore
 
         storage_file = os.path.join(tmp_path, "experience.json")
         store = ExperienceStore(storage_file)
@@ -327,7 +327,7 @@ class TestExperienceStore:
 
     def test_update_experience(self, tmp_path):
         """测试更新经验"""
-        from core.reflection_learning import ExperienceStore
+        from simple_agent.core.resilience.reflection_learning import ExperienceStore
 
         store = ExperienceStore(os.path.join(tmp_path, "experience.json"))
 
@@ -349,7 +349,7 @@ class TestExperienceStore:
 
     def test_get_statistics(self, tmp_path):
         """测试获取统计"""
-        from core.reflection_learning import ExperienceStore
+        from simple_agent.core.resilience.reflection_learning import ExperienceStore
 
         store = ExperienceStore(os.path.join(tmp_path, "experience.json"))
 
@@ -373,7 +373,7 @@ class TestReflectionLearningCoordinator:
 
     def test_full_workflow(self, tmp_path):
         """测试完整工作流"""
-        from core.reflection_learning import ReflectionLearningCoordinator
+        from simple_agent.core.resilience.reflection_learning import ReflectionLearningCoordinator
 
         coordinator = ReflectionLearningCoordinator(storage_dir=str(tmp_path))
 
@@ -403,7 +403,7 @@ class TestReflectionLearningCoordinator:
 
     def test_apply_experience(self, tmp_path):
         """测试应用经验"""
-        from core.reflection_learning import ReflectionLearningCoordinator
+        from simple_agent.core.resilience.reflection_learning import ReflectionLearningCoordinator
 
         coordinator = ReflectionLearningCoordinator(storage_dir=str(tmp_path))
 
@@ -424,7 +424,7 @@ class TestReflectionLearningCoordinator:
 
     def test_get_experience_statistics(self, tmp_path):
         """测试获取经验统计"""
-        from core.reflection_learning import ReflectionLearningCoordinator
+        from simple_agent.core.resilience.reflection_learning import ReflectionLearningCoordinator
 
         coordinator = ReflectionLearningCoordinator(storage_dir=str(tmp_path))
 
@@ -447,8 +447,8 @@ class TestWorkflowWithReflection:
 
     def test_workflow_enables_reflection(self, tmp_path):
         """测试工作流启用反思学习"""
-        from core.workflow import Workflow, WorkflowStep
-        from core.agent import Agent
+        from simple_agent.swarm.scheduler.workflow import Workflow, WorkflowStep
+        from simple_agent.core.agent import Agent
 
         # 创建简单工作流
         workflow = Workflow("测试工作流")

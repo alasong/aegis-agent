@@ -65,7 +65,7 @@ class RichOutputTester:
     def test_rich_output_initialization(self) -> TestResult:
         """测试 2: RichOutput 初始化"""
         try:
-            from core.rich_output import RichOutput
+            from simple_agent.tools.rich_output import RichOutput
             
             rich = RichOutput(use_color=True)
             
@@ -79,7 +79,7 @@ class RichOutputTester:
     def test_print_methods(self) -> TestResult:
         """测试 3: 打印方法"""
         try:
-            from core.rich_output import RichOutput
+            from simple_agent.tools.rich_output import RichOutput
             
             rich = RichOutput(use_color=True)
             
@@ -97,7 +97,7 @@ class RichOutputTester:
     def test_show_swarm_result(self) -> TestResult:
         """测试 4: Swarm 结果展示"""
         try:
-            from core.rich_output import RichOutput, show_swarm_result
+            from simple_agent.tools.rich_output import RichOutput, show_swarm_result
             
             rich = RichOutput(use_color=True)
             result = MockSwarmResult()
@@ -115,7 +115,7 @@ class RichOutputTester:
     def test_show_task_table(self) -> TestResult:
         """测试 5: 任务表格展示"""
         try:
-            from core.rich_output import RichOutput, TaskDisplayData
+            from simple_agent.tools.rich_output import RichOutput, TaskDisplayData
             
             rich = RichOutput(use_color=True)
             
@@ -172,7 +172,7 @@ class RichOutputTester:
     def test_show_code(self) -> TestResult:
         """测试 6: 代码展示"""
         try:
-            from core.rich_output import RichOutput
+            from simple_agent.tools.rich_output import RichOutput
             
             rich = RichOutput(use_color=True)
             
@@ -192,7 +192,7 @@ if __name__ == "__main__":
     def test_show_markdown(self) -> TestResult:
         """测试 7: Markdown 展示"""
         try:
-            from core.rich_output import RichOutput
+            from simple_agent.tools.rich_output import RichOutput
             
             rich = RichOutput(use_color=True)
             
@@ -222,7 +222,7 @@ print("Hello")
     def test_global_functions(self) -> TestResult:
         """测试 8: 全局函数"""
         try:
-            from core.rich_output import (
+            from simple_agent.tools.rich_output import (
                 print_header, print_success, print_error,
                 print_warning, print_info, get_rich_output
             )
@@ -246,7 +246,7 @@ print("Hello")
     def test_task_display_data(self) -> TestResult:
         """测试 9: TaskDisplayData 数据结构"""
         try:
-            from core.rich_output import TaskDisplayData
+            from simple_agent.tools.rich_output import TaskDisplayData
             
             # 创建任务数据
             task = TaskDisplayData(
@@ -274,7 +274,7 @@ print("Hello")
         """测试 10: 降级模式（无 Rich）"""
         try:
             # 测试禁用颜色模式
-            from core.rich_output import RichOutput
+            from simple_agent.tools.rich_output import RichOutput
             
             rich = RichOutput(use_color=False)
             

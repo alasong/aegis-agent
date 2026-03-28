@@ -5,19 +5,54 @@
 
 ---
 
-## 1. Agent 生命周期（Agent Lifecycle）
+## 核心职责（Core Responsibilities）
 
-**OVERRIDES**: 无（补充 Root#1）
+核心层仅包含以下组件（约 30 文件，6865 行）：
+
+| 模块 | 文件 | 行数 | 职责 |
+|------|------|------|------|
+| **Agent 核心** | `agent.py`, `agent_enhanced.py`, `layered_agent.py`, `nine_layer_enhanced_agent.py` | ~2000 | Agent 生命周期、执行循环 |
+| **工具系统** | `tool.py`, `tool_registry.py`, `tool_parser.py` | ~760 | 工具基类、注册、解析 |
+| **记忆管理** | `memory.py`, `memory_enhanced.py` | ~500 | 消息历史、压缩 |
+| **LLM 抽象** | `llm.py` | ~300 | LLM 接口层 |
+| **工厂模式** | `factory.py`, `resource.py` | ~400 | Agent 创建、资源仓库 |
+| **策略路由** | `strategies.py`, `cached_strategy_router.py`, `reasoning_modes.py` | ~600 | 执行策略选择 |
+| **自愈系统** | `resilience/` 目录 | ~1500 | 异常恢复、断路器、降级 |
+| **其他** | `sandbox.py`, `agent_registry.py`, `async_adapter.py`, `execution_context.py`, `config_loader.py`, `dependency_graph.py`, `processing_path_selector.py`, `task_types.py` | ~800 | 沙箱、注册表、配置等 |
+
+---
+
+## 已迁移模块（Migrated Modules）
+
+以下模块已从 core 迁移至对应目录：
+
+| 原路径 | 新路径 | 原因 |
+|--------|--------|------|
+| `core/script_security.py` | `security/script_security.py` | 安全审计职责 |
+| `core/fact_checker.py` | `security/fact_checker.py` | 安全验证职责 |
+| `core/debug.py` | `dev/debug.py` | 开发工具职责 |
+| `core/flow_tracer.py` | `dev/flow_tracer.py` | 开发工具职责 |
+| `core/session.py` | `services/session.py` | 会话服务职责 |
+| `core/session_output.py` | `services/session_output.py` | 输出服务职责 |
+| `core/task_decomposer.py` | `swarm/task_decomposer.py` | 任务分解职责 |
+| `core/task_queue.py` | `swarm/task_queue.py` | 任务队列职责 |
+| `core/task_coordinator.py` | `swarm/task_coordinator.py` | 任务协调职责 |
+| `core/rich_output.py` | `tools/rich_output.py` | 工具输出职责 |
+
+---
+
+## 1. Agent 生命周期（Agent Lifecycle）
 
 ### 1.1 Agent 创建规范
 
 ```python
 # 必须通过工厂方法或配置创建
-from simple_agent.builtin_agents import create_builtin_agent
-agent = create_builtin_agent("developer", llm)
+from simple_agent.core.factory import create_agent
+agent = create_agent("developer", llm)
 
-# 禁止直接实例化（除非自定义 Agent）
-# ❌ agent = Agent(llm=llm, tools=[...])
+# 或使用资源仓库
+from simple_agent.core import repo
+agent = repo.create_agent("developer")
 ```
 
 ### 1.2 Agent 执行入口
@@ -27,8 +62,8 @@ agent = create_builtin_agent("developer", llm)
 result = agent.run(
     user_input="任务描述",
     verbose=True,
-    enable_sandbox=True,      # 必须启用沙箱
-    enable_self_healing=True  # 必须启用自愈
+    enable_sandbox=True,      # 启用沙箱
+    enable_self_healing=True  # 启用自愈
 )
 ```
 
@@ -40,20 +75,9 @@ CREATED → RUNNING → [COMPLETED | FAILED | TIMEOUT]
                 └── RECOVER ┘ (自愈)
 ```
 
-### 1.4 Invariants（不变量）
-
-| ID | 不变量 | 验证方法 |
-|----|--------|---------|
-| I1 | Agent 必须有 LLM | `assert agent.llm is not None` |
-| I2 | 迭代次数必须有限 | `assert 1 <= iteration <= max_iterations` |
-| I3 | 工具调用必须记录 | `len(memory.tool_results) >= 0` |
-| I4 | 异常必须捕获 | try-except 包裹所有工具调用 |
-
 ---
 
 ## 2. 沙箱安全（Sandbox Security）
-
-**OVERRIDES**: 无（细化 Root#3）
 
 ### 2.1 目录结构
 
@@ -73,27 +97,10 @@ sandbox/{task_id}/
 # 允许
 ✓ ReadFileTool(path="sandbox/.../input/file.txt")
 ✓ WriteFileTool(path="sandbox/.../output/result.txt")
-✓ BashTool(cmd="ls sandbox/.../process/")
 
 # 禁止
 ✗ ReadFileTool(path="/etc/passwd")
 ✗ WriteFileTool(path="/root/.ssh/authorized_keys")
-✗ BashTool(cmd="rm -rf /")
-```
-
-### 2.3 危险命令白名单
-
-必须 `confirmed_by_user=True`：
-
-```python
-DANGEROUS_COMMANDS = [
-    "rm -rf",
-    "sudo",
-    "chmod 777",
-    "> /dev/",
-    "mkfs",
-    "dd if=",
-]
 ```
 
 ---
@@ -103,28 +110,13 @@ DANGEROUS_COMMANDS = [
 ### 3.1 工具注册
 
 ```python
-# 必须通过 ToolRegistry 注册
 from simple_agent.core.tool_registry import ToolRegistry
 
 registry = ToolRegistry()
 registry.register(MyTool())  # 必须是 BaseTool 子类
 ```
 
-### 3.2 工具执行流程
-
-```
-LLM 生成 tool_calls
-    ↓
-ToolRegistry.get(tool_name)
-    ↓
-BaseTool.execute(**arguments)
-    ↓
-ToolResult(success, output, error)
-    ↓
-Memory.add_tool_result()
-```
-
-### 3.3 错误处理规范
+### 3.2 错误处理
 
 ```python
 # 工具必须返回 ToolResult
@@ -133,40 +125,13 @@ return ToolResult(
     output="执行结果",
     error="错误信息（仅失败时）"
 )
-
-# 禁止直接抛出异常到 Agent 层
-# ❌ raise Exception("工具失败")
 ```
 
 ---
 
-## 4. 记忆管理（Memory Management）
+## 4. 自愈系统（Self-Healing）
 
-### 4.1 消息类型
-
-| 类型 | 方法 | 用途 |
-|------|------|------|
-| System | `add_system()` | 系统提示词 |
-| User | `add_user()` | 用户输入 |
-| Assistant | `add_assistant()` | Agent 响应 |
-| Tool | `add_tool_result()` | 工具执行结果 |
-
-### 4.2 记忆压缩
-
-当 `len(messages) > threshold` 时触发压缩：
-
-```python
-from simple_agent.core.resilience.self_healing import get_coordinator
-coordinator.try_compact_memory(messages, task_id)
-```
-
----
-
-## 5. 自愈系统（Self-Healing）
-
-**OVERRIDES**: 无（补充 Root#1）
-
-### 5.1 恢复策略
+### 4.1 恢复策略
 
 | 策略 | 触发条件 | 行为 |
 |------|---------|------|
@@ -176,7 +141,7 @@ coordinator.try_compact_memory(messages, task_id)
 | FALLBACK | 外部服务不可用 | 使用降级方案 |
 | ABORT | 无法恢复 | 终止任务 |
 
-### 5.2 最大恢复次数
+### 4.2 最大恢复次数
 
 ```python
 MAX_RECOVERY_ATTEMPTS = 3
@@ -184,46 +149,107 @@ MAX_RECOVERY_ATTEMPTS = 3
 
 ---
 
-## 6. 验证门禁（Gates）
+## 5. 验证门禁（Gates）
 
-**OVERRIDES**: Root#5（更严格）
-
-### 6.1 核心层测试
+### 5.1 核心层测试
 
 ```bash
 # 必须通过
-./venv/bin/python -m pytest tests/test_deep_core.py -v
-./venv/bin/python -m pytest tests/test_self_healing.py -v
+python3 -m pytest tests/test_deep_core.py -v
+python3 -m pytest tests/test_self_healing.py -v
 ```
 
-### 6.2 Agent 行为验证
+### 5.2 Agent 行为验证
 
 ```python
-# 每个 Agent 修改必须验证
 def test_agent_lifecycle():
-    agent = create_builtin_agent("developer")
+    agent = create_agent("developer")
     assert agent.llm is not None
     assert len(agent.tool_registry.get_all_tools()) > 0
-    result = agent.run("测试任务", max_iterations=1)
-    assert result is not None
 ```
 
 ---
 
-## 7. 回归测试集（Regression）
+## 6. Non-goals
+
+本层不负责：
+- **安全审计** → 见 `security/CLAUDE.md`
+- **开发工具** → 见 `dev/CLAUDE.md`
+- **会话服务** → 见 `services/CLAUDE.md`
+- **任务调度** → 见 `swarm/CLAUDE.md`
+- **工具输出** → 见 `tools/CLAUDE.md`
+- **API 服务** → 见 `services/api/CLAUDE.md`
+- **Agent 池管理** → 见 `swarm/CLAUDE.md`
+- **工具具体实现** → 见 `tools/CLAUDE.md`
+
+---
+
+## 7. 模块导出（Exports）
+
+`core/__init__.py` 导出：
+
+```python
+# 核心组件
+Agent, AgentInfo, Memory, LLM, ToolRegistry, BaseTool, ToolResult
+
+# 工厂和资源
+create_agent, get_agent, list_agents, repo, ResourceRepository
+
+# 策略
+ExecutionStrategy, DirectStrategy, PlanReflectStrategy, StrategyFactory
+
+# 自愈系统（来自 resilience/）
+SelfHealingCoordinator, CircuitBreaker, MemoryCompactor, ...
+
+# 异步适配
+AsyncAgentAdapter
+```
+
+---
+
+## 8. 回归测试集（Regression）
 
 修改 `core/` 目录必须跑：
 
 ```bash
-# 完整回归
-./venv/bin/python -m pytest tests/test_deep_core.py tests/test_self_healing.py tests/test_sandbox.py -v
+python3 -m pytest tests/test_deep_core.py tests/test_self_healing.py tests/test_dynamic_scheduler.py -v
 ```
 
 ---
 
-## 8. Non-goals
+## 9. Import 规范
 
-本层不负责：
-- Agent 池管理 → 见 `swarm/CLAUDE.md`
-- 工具具体实现 → 见 `tools/CLAUDE.md`
-- API 服务 → 见 `services/api/CLAUDE.md`
+从其他模块导入核心组件：
+
+```python
+# 正确
+from simple_agent.core.agent import Agent
+from simple_agent.core.memory import Memory
+from simple_agent.core.resilience.self_healing import SelfHealingCoordinator
+
+# 错误（已废弃）
+from core.agent import Agent  # ❌
+from simple_agent.core.debug import tracker  # ❌ 已迁移至 dev
+```
+
+导入已迁移模块：
+
+```python
+# 安全模块
+from simple_agent.security.script_security import SecurityAuditor
+from simple_agent.security.fact_checker import FactChecker
+
+# 开发工具
+from simple_agent.dev.debug import DebugTracker
+from simple_agent.dev.flow_tracer import FlowTracer
+
+# 服务模块
+from simple_agent.services.session_output import SessionOutputManager
+
+# 协作模块
+from simple_agent.swarm.task_decomposer import TaskDecomposer
+from simple_agent.swarm.task_queue import TaskQueue
+
+# 工具模块
+from simple_agent.tools.rich_output import RichOutput
+```

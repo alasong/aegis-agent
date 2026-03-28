@@ -2,7 +2,7 @@
 Session Store - 会话持久化存储
 
 .. deprecated:: 2.0.0
-    请使用 :mod:`simple_agent.core.session_output` 替代。
+    请使用 :mod:`simple_agent.services.session_output` 替代。
 
     迁移指南:
     - SessionStore → SessionOutputManager
@@ -59,13 +59,13 @@ class SessionStore:
     """会话持久化存储
 
     .. deprecated:: 2.0.0
-        请使用 simple_agent.core.session_output.SessionOutputManager 替代。
+        请使用 simple_agent.services.session_output.SessionOutputManager 替代。
     """
 
     def __init__(self, storage_dir: Optional[str] = None):
         warnings.warn(
             "SessionStore 已废弃，请使用 SessionOutputManager 替代。"
-            "详见 simple_agent.core.session_output 模块。",
+            "详见 simple_agent.services.session_output 模块。",
             DeprecationWarning,
             stacklevel=2,
         )

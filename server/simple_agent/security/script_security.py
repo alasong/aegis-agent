@@ -10,7 +10,7 @@ Script Security - 深度脚本防护系统
 6. 审计日志
 
 使用示例:
-    from simple_agent.core.script_security import SecurityAuditor, SandboxExecutor
+    from simple_agent.security.script_security import SecurityAuditor, SandboxExecutor
 
     # 安全审计
     auditor = SecurityAuditor()

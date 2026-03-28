@@ -13,7 +13,7 @@ import asyncio
 import threading
 from dataclasses import dataclass, field
 from typing import Optional, Callable, List, Dict, Any, Awaitable, Union
-from .task_handle import (
+from simple_agent.core.task_handle import (
     TaskHandle, TaskStatus, TaskStatusEnum,
     TaskDefinition, generate_task_id
 )

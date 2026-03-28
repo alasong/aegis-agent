@@ -22,9 +22,9 @@ from simple_agent.core.agent import Agent
 from simple_agent.core.factory import create_agent, AgentGenerator
 from .workflow_types import ResultType, StepResult, StepType
 
-# 修复导入：debug 和 reflection_learning 在 simple_agent.core 中
+# 修复导入：debug 和 flow_tracer 在 simple_agent.dev 中
 try:
-    from simple_agent.core.debug import tracker
+    from simple_agent.dev.debug import tracker
 except ImportError:
     tracker = None
 
@@ -395,9 +395,9 @@ class Workflow:
         """
         import time
 
-        # 修复导入：debug 和 reflection_learning 在 simple_agent.core 中
+        # 修复导入：debug 在 simple_agent.dev 中
         try:
-            from simple_agent.core.debug import tracker
+            from simple_agent.dev.debug import tracker
         except ImportError:
             tracker = None
 

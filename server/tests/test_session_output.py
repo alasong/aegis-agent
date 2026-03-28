@@ -20,7 +20,7 @@ from datetime import datetime
 # 添加当前目录到路径（simple_agent 在 server/ 目录下）
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from simple_agent.core.session_output import (
+from simple_agent.services.session_output import (
     SessionType,
     Session,
     TaskOutput,

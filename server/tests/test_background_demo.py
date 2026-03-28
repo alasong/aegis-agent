@@ -10,7 +10,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from cli_agent import CLIAgent
-from core.rich_output import print_header, print_success, print_info
+from simple_agent.tools.rich_output import print_header, print_success, print_info
 
 
 async def demo_background_tasks():
