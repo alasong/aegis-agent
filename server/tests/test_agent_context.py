@@ -425,3 +425,373 @@ class TestContextSwitchWorkflow:
         agent.add_memory({"role": "user", "content": "审查请求"})
         memory = agent.get_memory()
         assert len(memory) == 1  # 只能看到自己的记忆
+
+
+class TestEdgeCases:
+    """边界条件测试"""
+
+    def test_agent_context_without_parent(self):
+        """测试无父上下文的 AgentContext"""
+        config = AgentConfig(
+            agent_type="standalone",
+            system_prompt="独立 Agent",
+            memory_mode=MemoryMode.SHARED,
+        )
+        context = AgentContext(config)
+
+        # 无父上下文时，SHARED 模式返回空记忆
+        memory = context.get_memory()
+        assert memory == []
+
+    def test_agent_context_empty_tools(self):
+        """测试空工具列表"""
+        config = AgentConfig(
+            agent_type="minimal",
+            system_prompt="最小 Agent",
+            tools=[],
+        )
+        context = AgentContext(config)
+        assert context.tools == []
+
+    def test_stateless_agent_switch_multiple_times(self):
+        """测试多次切换上下文"""
+        agent = StatelessAgent()
+
+        # 切换多次
+        for agent_type in ["developer", "tester", "reviewer", "developer"]:
+            context = AgentContextFactory.create(agent_type)
+            agent.switch_context(context)
+            assert agent.agent_type == agent_type
+
+    def test_stateless_agent_get_methods_without_context(self):
+        """测试无上下文时的 get 方法"""
+        agent = StatelessAgent()
+
+        assert agent.get_memory() == []
+        assert agent.get_system_prompt() is None
+        assert agent.get_tools() == []
+        assert agent.get_max_iterations() == 10
+        assert agent.get_llm_config() == {}
+
+    def test_agent_context_llm_config(self):
+        """测试 LLM 配置"""
+        llm_config = {
+            "model": "gpt-4",
+            "temperature": 0.7,
+            "max_tokens": 2000,
+        }
+        config = AgentConfig(
+            agent_type="custom",
+            system_prompt="test",
+            llm_config=llm_config,
+        )
+        context = AgentContext(config)
+
+        assert context.get("llm_config") == llm_config
+
+
+class TestMemoryConsistency:
+    """记忆一致性测试"""
+
+    def test_memory_not_shared_between_isolated_agents(self):
+        """测试 ISOLATED 模式下记忆不共享"""
+        session = SessionContext("session123")
+
+        # 创建两个独立的 Agent
+        config1 = AgentConfig(
+            agent_type="reviewer1",
+            system_prompt="审查者1",
+            memory_mode=MemoryMode.ISOLATED,
+        )
+        config2 = AgentConfig(
+            agent_type="reviewer2",
+            system_prompt="审查者2",
+            memory_mode=MemoryMode.ISOLATED,
+        )
+
+        context1 = AgentContext(config1, parent=session)
+        context2 = AgentContext(config2, parent=session)
+
+        # 各自添加记忆
+        context1.add_memory({"role": "user", "content": "context1 消息"})
+        context2.add_memory({"role": "user", "content": "context2 消息"})
+
+        # 记忆不共享
+        assert len(context1.get_memory()) == 1
+        assert len(context2.get_memory()) == 1
+        assert context1.get_memory()[0]["content"] == "context1 消息"
+        assert context2.get_memory()[0]["content"] == "context2 消息"
+
+    def test_shared_memory_sync_between_agents(self):
+        """测试 SHARED 模式下记忆同步"""
+        session = SessionContext("session123")
+
+        config1 = AgentConfig(
+            agent_type="dev1",
+            system_prompt="开发者1",
+            memory_mode=MemoryMode.SHARED,
+        )
+        config2 = AgentConfig(
+            agent_type="dev2",
+            system_prompt="开发者2",
+            memory_mode=MemoryMode.SHARED,
+        )
+
+        context1 = AgentContext(config1, parent=session)
+        context2 = AgentContext(config2, parent=session)
+
+        # context1 添加记忆
+        context1.add_memory({"role": "user", "content": "共享消息"})
+
+        # context2 也能看到
+        assert len(context2.get_memory()) == 1
+        assert context2.get_memory()[0]["content"] == "共享消息"
+
+    def test_hybrid_memory_read_write_isolation(self):
+        """测试 HYBRID 模式读写隔离"""
+        session = SessionContext("session123")
+        session.add_memory({"role": "user", "content": "Session 消息"})
+
+        config = AgentConfig(
+            agent_type="planner",
+            system_prompt="规划者",
+            memory_mode=MemoryMode.HYBRID,
+        )
+        context = AgentContext(config, parent=session)
+
+        # 读取包含 Session 消息
+        memory = context.get_memory()
+        assert len(memory) == 1
+
+        # 写入不写入 Session
+        context.add_memory({"role": "assistant", "content": "私有笔记"})
+        assert len(session.get_memory()) == 1  # Session 不变
+
+        # 但自己能看到
+        memory = context.get_memory()
+        assert len(memory) == 2
+
+    def test_switch_context_preserves_isolated_memory(self):
+        """测试切换上下文时隔离记忆保持"""
+        agent = StatelessAgent()
+
+        # Reviewer 有独立记忆
+        reviewer_context = AgentContextFactory.create("reviewer")
+        agent.switch_context(reviewer_context)
+        agent.add_memory({"role": "user", "content": "审查记忆"})
+
+        # 切换到 Developer（共享记忆）
+        session = SessionContext("session123")
+        dev_context = AgentContextFactory.create("developer", parent=session)
+        agent.switch_context(dev_context)
+
+        # Developer 没有审查记忆
+        assert len(agent.get_memory()) == 0
+
+        # 切回 Reviewer，记忆还在
+        agent.switch_context(reviewer_context)
+        assert len(agent.get_memory()) == 1
+        assert agent.get_memory()[0]["content"] == "审查记忆"
+
+
+class TestInheritanceChain:
+    """继承链测试"""
+
+    def test_full_inheritance_user_session_agent(self):
+        """测试完整继承链 User → Session → Agent"""
+        # 创建完整链
+        user = UserContext("user123")
+        user.set_preference("language", "en-US")
+
+        session = SessionContext("session123", user)
+        session.inject_context(
+            {"date": "2026-03-28", "weekday": "星期六"},
+            {"city": "北京"}
+        )
+
+        config = AgentConfig(
+            agent_type="developer",
+            system_prompt="开发者",
+            memory_mode=MemoryMode.SHARED,
+        )
+        agent_context = AgentContext(config, parent=session)
+
+        # Agent 可以访问 User 偏好
+        flat = agent_context.to_flat_dict()
+        assert "preferences" in flat
+
+        # Agent 可以访问 Session 时间
+        time_info = session.get_time()
+        assert time_info["date"] == "2026-03-28"
+
+    def test_agent_context_get_inherits_from_parent(self):
+        """测试 AgentContext.get() 继承"""
+        user = UserContext("user123")
+        user.set("custom_key", "user_value")
+
+        session = SessionContext("session123", user)
+        session.set("session_key", "session_value")
+
+        config = AgentConfig(
+            agent_type="test",
+            system_prompt="test",
+        )
+        agent_context = AgentContext(config, parent=session)
+
+        # 可以获取 Session 的值
+        assert agent_context.get("session_key") == "session_value"
+
+        # 可以获取 User 的值
+        assert agent_context.get("custom_key") == "user_value"
+
+
+class TestErrorHandling:
+    """错误处理测试"""
+
+    def test_switch_context_with_invalid_type(self):
+        """测试无效上下文类型"""
+        agent = StatelessAgent()
+
+        with pytest.raises(ValueError, match="必须是 AgentContext 类型"):
+            agent.switch_context("not a context")
+
+    def test_switch_context_with_empty_prompt(self):
+        """测试空系统提示词"""
+        config = AgentConfig(
+            agent_type="test",
+            system_prompt="",  # 空
+        )
+        agent = StatelessAgent()
+
+        with pytest.raises(ValueError, match="必须有 system_prompt"):
+            agent.switch_context(AgentContext(config))
+
+    def test_factory_create_nonexistent_type(self):
+        """测试创建不存在的类型"""
+        with pytest.raises(ValueError, match="未知的 Agent 类型"):
+            AgentContextFactory.create("nonexistent_agent")
+
+    def test_get_template_nonexistent(self):
+        """测试获取不存在的模板"""
+        template = AgentContextFactory.get_template("nonexistent")
+        assert template is None
+
+
+class TestPerformanceAndResources:
+    """性能和资源测试"""
+
+    def test_large_memory_isolated_mode(self):
+        """测试大量隔离记忆"""
+        config = AgentConfig(
+            agent_type="test",
+            system_prompt="test",
+            memory_mode=MemoryMode.ISOLATED,
+        )
+        context = AgentContext(config)
+
+        # 添加大量记忆
+        for i in range(100):
+            context.add_memory({"role": "user", "content": f"消息 {i}"})
+
+        # 验证数量
+        assert len(context.get_memory()) == 100
+        assert context.get_isolated_memory_count() == 100
+
+        # 清空
+        context.clear_isolated_memory()
+        assert len(context.get_memory()) == 0
+
+    def test_state_cleanup_on_context_switch(self):
+        """测试上下文切换时状态清理"""
+        agent = StatelessAgent()
+
+        # 设置状态
+        agent.set_state("temp_data", "should_be_cleared")
+
+        # 切换上下文
+        context = AgentContextFactory.create("developer")
+        agent.switch_context(context)
+
+        # 状态被清空
+        assert agent.get_state("temp_data") is None
+
+    def test_manager_handles_many_sessions(self):
+        """测试管理器处理大量会话"""
+        manager = StatelessAgentManager()
+
+        # 创建大量会话
+        for i in range(50):
+            manager.switch_agent_type(f"session_{i}", "developer")
+
+        # 验证数量
+        assert len(manager.list_sessions()) == 50
+
+        # 清理
+        for session_id in manager.list_sessions():
+            manager.remove(session_id)
+
+        assert len(manager.list_sessions()) == 0
+
+
+class TestRealWorldScenarios:
+    """真实场景测试"""
+
+    def test_developer_to_tester_workflow(self):
+        """测试开发到测试的工作流"""
+        session = SessionContext("session123")
+        agent = StatelessAgent()
+
+        # 开发阶段
+        dev_context = AgentContextFactory.create("developer", parent=session)
+        agent.switch_context(dev_context)
+        agent.add_memory({"role": "user", "content": "写一个排序函数"})
+        agent.add_memory({"role": "assistant", "content": "代码已完成"})
+
+        # 测试阶段
+        test_context = AgentContextFactory.create("tester", parent=session)
+        agent.switch_context(test_context)
+        agent.add_memory({"role": "user", "content": "为排序函数写测试"})
+
+        # 共享记忆，都能看到
+        assert len(session.get_memory()) == 3
+
+    def test_reviewer_independent_analysis(self):
+        """测试审查者独立分析"""
+        session = SessionContext("session123")
+        session.add_memory({"role": "user", "content": "开发讨论"})
+
+        agent = StatelessAgent()
+
+        # 审查者独立记忆
+        review_context = AgentContextFactory.create("reviewer", parent=session)
+        agent.switch_context(review_context)
+
+        # 看不到开发讨论
+        assert len(agent.get_memory()) == 0
+
+        # 添加审查内容
+        agent.add_memory({"role": "user", "content": "审查代码 X"})
+        agent.add_memory({"role": "assistant", "content": "审查结果"})
+
+        # 只有审查记忆
+        assert len(agent.get_memory()) == 2
+
+    def test_multiple_agents_same_session(self):
+        """测试同一会话多个 Agent"""
+        manager = StatelessAgentManager()
+        session = SessionContext("shared_session")
+
+        # 创建两个 Agent 处理不同任务
+        agent1 = manager.switch_agent_type("session1", "developer", session)
+        agent2 = manager.switch_agent_type("session2", "planner", session)
+
+        # 不同 Agent，不同上下文
+        assert agent1.agent_type == "developer"
+        assert agent2.agent_type == "planner"
+
+        # 共享 Session 记忆
+        session.add_memory({"role": "user", "content": "全局消息"})
+
+        agent1_context = AgentContextFactory.create("developer", parent=session)
+        agent1.switch_context(agent1_context)
+        assert len(agent1.get_memory()) == 1
