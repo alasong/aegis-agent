@@ -298,6 +298,10 @@ class Agent:
                             tool_calls=0, iterations=iteration
                         )
 
+                    # Debug 模式显示迭代次数
+                    if debug:
+                        print(f"[Debug] 完成，迭代次数: {iteration}/{self.max_iterations}")
+
                     return content
 
                 # 添加助手消息（带工具调用）
@@ -411,6 +415,9 @@ class Agent:
                     return error_msg
 
         result_text = f"达到最大迭代次数 ({self.max_iterations})，任务可能未完成"
+
+        if debug:
+            print(f"[Debug] 达到最大迭代次数: {iteration}/{self.max_iterations}")
 
         if debug and tracker.enabled and debug_record:
             tracker.end_agent_execution(

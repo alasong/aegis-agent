@@ -79,7 +79,7 @@ tools:
   - SupplementTool
   - InvokeAgentTool
 
-max_iterations: 5
+max_iterations: 15  # 足够处理多轮工具调用
 
 domains:
   - general
