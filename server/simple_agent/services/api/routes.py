@@ -240,23 +240,45 @@ async def stream_agent(
             print(f"[SSE] 创建 Agent: {agent_name}")
             agent = create_builtin_agent(agent_name, OpenAILLM())
 
-            # === Session 记忆恢复 ===
+            # === 使用 ContextManager 管理上下文 ===
+            from simple_agent.core.context_space import ContextManager
+            context_manager = ContextManager()
+
+            # 获取会话上下文（自动关联用户）
             session_manager = get_session_output_manager()
             current_session = session_manager.get_current_session()
 
-            # 注入 Session 上下文到 Agent
-            if current_session:
-                # 从 session metadata 获取上下文
-                context = current_session.metadata.get("context", "")
-                if context and hasattr(agent, "memory"):
-                    agent.memory.add_context(context)
-                    print(f"[SSE] 上下文注入: {context[:50]}...")
+            session_id = current_session.session_id if current_session else f"temp_{task_id}"
+            user_id = current_session.metadata.get("user_id") if current_session else None
 
-                # 恢复 session 记忆（如果有的话）
-                if current_session.memory and hasattr(agent, "memory"):
-                    # 跳过第一条（上下文已注入），恢复对话历史
-                    for msg in current_session.memory[1:]:
-                        agent.memory.messages.append(msg)
+            # 构建完整上下文
+            full_context = context_manager.build_agent_context(
+                user_id=user_id,
+                session_id=session_id,
+                task_id=task_id
+            )
+
+            # 注入上下文到 Agent
+            if full_context.get("flat") and hasattr(agent, "memory"):
+                flat = full_context["flat"]
+                context_parts = []
+                if flat.get("date"):
+                    context_parts.append(f"当前日期：{flat.get('date')} {flat.get('weekday', '')}")
+                if flat.get("location"):
+                    context_parts.append(f"当前位置：{flat.get('location')}")
+                if flat.get("language"):
+                    context_parts.append(f"用户语言：{flat.get('language')}")
+
+                if context_parts:
+                    context_str = "== 当前上下文 ==\n" + "\n".join(context_parts) + "\n== 上下文结束 =="
+                    agent.memory.add_context(context_str)
+                    print(f"[SSE] 上下文注入: {context_str[:50]}...")
+
+            # 恢复 session 记忆（如果有的话）
+            if current_session and current_session.memory and hasattr(agent, "memory"):
+                # 跳过第一条（上下文已注入），恢复对话历史
+                for msg in current_session.memory[1:]:
+                    agent.memory.messages.append(msg)
 
             # 执行
             print(f"[SSE] 执行任务: {input_text[:50]}...")
