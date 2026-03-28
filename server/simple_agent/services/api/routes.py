@@ -264,6 +264,7 @@ async def stream_agent(
                 input_text,
                 verbose=parsed_config.get("verbose", True),
                 debug=parsed_config.get("debug", False),
+                auto_inject_context=True,  # 自动注入时间、位置上下文
             )
             print(f"[SSE] 任务完成: {result[:100] if result else 'None'}...")
 
