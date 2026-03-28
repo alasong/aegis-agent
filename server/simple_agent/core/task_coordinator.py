@@ -161,7 +161,7 @@ class TaskCoordinator:
                 result.session_id = current_session.session_id
 
             # === 2. 创建 Agent 并恢复记忆 ===
-            from builtin_agents import create_builtin_agent
+            from simple_agent.builtin_agents import create_builtin_agent
             from simple_agent.core.llm import OpenAILLM
 
             agent = create_builtin_agent(agent_name, OpenAILLM())

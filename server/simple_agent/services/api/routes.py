@@ -232,10 +232,11 @@ async def stream_agent(
     def run_agent_thread():
         """在线程中运行 Agent（支持 Session 记忆）"""
         try:
-            from builtin_agents import create_builtin_agent
+            from simple_agent.builtin_agents import create_builtin_agent
             from simple_agent.core.llm import OpenAILLM
             from simple_agent.core.session_output import get_session_output_manager
 
+            print(f"[SSE] 创建 Agent: {agent_name}")
             agent = create_builtin_agent(agent_name, OpenAILLM())
 
             # === Session 记忆恢复 ===
@@ -247,11 +248,13 @@ async def stream_agent(
                     agent.memory.messages = current_session.memory.copy()
 
             # 执行
+            print(f"[SSE] 执行任务: {input_text[:50]}...")
             result = agent.run(
                 input_text,
                 verbose=parsed_config.get("verbose", True),
                 debug=parsed_config.get("debug", False),
             )
+            print(f"[SSE] 任务完成: {result[:100] if result else 'None'}...")
 
             # === Session 记忆保存 ===
             if current_session:
@@ -261,6 +264,9 @@ async def stream_agent(
 
             output_queue.put(("done", result))
         except Exception as e:
+            import traceback
+            print(f"[SSE] 错误: {e}")
+            traceback.print_exc()
             output_queue.put(("error", str(e)))
 
     # 启动线程
@@ -326,7 +332,7 @@ async def list_agents(
 ):
     """列出所有可用的 Agent"""
     try:
-        from builtin_agents import list_available_agents, get_agent_info
+        from simple_agent.builtin_agents import list_available_agents, get_agent_info
         available = list_available_agents()
         agents = []
         for agent_type in available:
@@ -756,7 +762,7 @@ def _execute_agent_task(task_id: str):
         tracker.start_task(task_id, task["agent_name"])
 
         # 创建 Agent
-        from builtin_agents import create_builtin_agent
+        from simple_agent.builtin_agents import create_builtin_agent
         from simple_agent.core.llm import OpenAILLM
 
         agent = create_builtin_agent(task["agent_name"], OpenAILLM())
@@ -941,7 +947,7 @@ async def create_session(
         "name": session.name,
         "alias": session.alias,
         "task_count": len(session.tasks),
-        "created_at": session.created_at.isoformat() if session.created_at else None,
+        "created_at": session.created_at if isinstance(session.created_at, str) else (session.created_at.isoformat() if session.created_at else None),
     }
 
 
@@ -995,7 +1001,7 @@ async def get_current_session():
         "alias": session.alias,
         "summary": session.summary,
         "task_count": len(session.tasks),
-        "created_at": session.created_at.isoformat() if session.created_at else None,
+        "created_at": session.created_at if isinstance(session.created_at, str) else (session.created_at.isoformat() if session.created_at else None),
     }
 
 

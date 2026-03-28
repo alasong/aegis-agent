@@ -394,10 +394,12 @@ class ApiClient:
                                 data = json.loads(data_str)
                                 if data.get("type") == "output":
                                     yield data.get("content", "")
+                                elif data.get("type") == "done":
+                                    # 返回最终结果
+                                    yield data.get("result", "")
+                                    break
                                 elif data.get("type") == "error":
                                     raise ApiClientError(data.get("message", "未知错误"))
-                                elif data.get("type") == "done":
-                                    break
                             except json.JSONDecodeError:
                                 yield data_str  # 非 JSON 格式，直接输出
 
