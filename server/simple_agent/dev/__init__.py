@@ -4,6 +4,10 @@
 包含:
 - DebugTracker: Agent 和 Workflow 执行跟踪
 - FlowTracer: 业务流程可视化跟踪
+- GitWorktreeManager: Git Worktree 管理
+- DevEnvironmentSetup: 开发环境配置
+- DevWorkflowRunner: 开发流程自动化
+- Agent Tools: GitWorktreeTool, DevEnvironmentTool, DevWorkflowTool, CodeReviewTool
 """
 
 from .debug import (
@@ -40,6 +44,38 @@ from .flow_tracer import (
     get_flow_summary,
 )
 
+from .git_worktree import (
+    GitWorktreeManager,
+    WorktreeInfo,
+    get_worktree_manager,
+    reset_worktree_manager,
+)
+
+from .environment_setup import (
+    DevEnvironmentSetup,
+    ProjectInitializer,
+    EnvironmentInfo,
+    SetupResult,
+    LanguageType,
+    get_environment_setup,
+    get_project_initializer,
+)
+
+from .workflow import (
+    DevWorkflowRunner,
+    WorkflowResult,
+    CheckResult,
+    CheckStatus,
+    get_workflow_runner,
+)
+
+from .tools import (
+    GitWorktreeTool,
+    DevEnvironmentTool,
+    DevWorkflowTool,
+    CodeReviewTool,
+)
+
 __all__ = [
     # debug.py exports
     "AgentExecutionRecord",
@@ -65,4 +101,28 @@ __all__ = [
     "disable_flow_trace",
     "print_current_flow",
     "get_flow_summary",
+    # git_worktree.py exports
+    "GitWorktreeManager",
+    "WorktreeInfo",
+    "get_worktree_manager",
+    "reset_worktree_manager",
+    # environment_setup.py exports
+    "DevEnvironmentSetup",
+    "ProjectInitializer",
+    "EnvironmentInfo",
+    "SetupResult",
+    "LanguageType",
+    "get_environment_setup",
+    "get_project_initializer",
+    # workflow.py exports
+    "DevWorkflowRunner",
+    "WorkflowResult",
+    "CheckResult",
+    "CheckStatus",
+    "get_workflow_runner",
+    # tools.py exports
+    "GitWorktreeTool",
+    "DevEnvironmentTool",
+    "DevWorkflowTool",
+    "CodeReviewTool",
 ]
