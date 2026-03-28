@@ -151,6 +151,16 @@ class StatelessAgent:
         """清空临时状态"""
         self._state.clear()
 
+    def clear_context(self):
+        """
+        清空上下文（用于 Agent 池回收）
+
+        将 Agent 恢复到无上下文状态，准备下次复用
+        """
+        self._context = None
+        self._state.clear()
+        # 注意：保留 _llm 和 _tool_registry，复用资源
+
     def has_context(self) -> bool:
         """是否已设置上下文"""
         return self._context is not None

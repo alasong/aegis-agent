@@ -133,6 +133,13 @@ from .context_space import (
 # 无状态 Agent
 from .stateless_agent import StatelessAgent, StatelessAgentManager
 
+# Agent Pool
+from .agent_pool import (
+    StatelessAgentPool,
+    ContextTemplatePool,
+    ParallelAgentExecutor,
+)
+
 __all__ = [
     # 核心组件
     "BaseTool",
@@ -222,4 +229,8 @@ __all__ = [
     # 无状态 Agent
     "StatelessAgent",
     "StatelessAgentManager",
+    # Agent Pool
+    "StatelessAgentPool",
+    "ContextTemplatePool",
+    "ParallelAgentExecutor",
 ]
