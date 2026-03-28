@@ -94,12 +94,10 @@ class APIAuth:
         self._storage_path = storage_path or self._default_storage_path()
         self._load_keys()
 
-    @property
     def _default_storage_path(self) -> str:
         """默认存储路径"""
         return os.path.join(
             os.path.dirname(__file__),
-            "..",
             "config",
             "api_keys.json"
         )

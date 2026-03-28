@@ -11,7 +11,7 @@ import json
 from datetime import datetime
 from typing import Dict, Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Query
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Query, Header
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from .models import (
@@ -59,7 +59,7 @@ _start_time = datetime.now()
 # 依赖注入
 # ============================================================================
 
-def verify_api_key(x_api_key: str = Query(None, alias="X-API-Key")):
+def verify_api_key(x_api_key: str = Header(None, alias="X-API-Key")):
     """验证 API Key"""
     auth = get_auth()
     is_valid, error_msg = auth.validate_key(x_api_key)
@@ -109,7 +109,7 @@ async def execute_session_task(
 
     自动绑定 Session 上下文，恢复/保存记忆。
     """
-    from simple_agent.core.task_coordinator import get_coordinator
+    from simple_agent.swarm.task_coordinator import get_coordinator
 
     # 解析配置
     parsed_config = {}
@@ -234,7 +234,7 @@ async def stream_agent(
         try:
             from simple_agent.builtin_agents import create_builtin_agent
             from simple_agent.core.llm import OpenAILLM
-            from simple_agent.core.session_output import get_session_output_manager
+            from simple_agent.services.session_output import get_session_output_manager
 
             print(f"[SSE] 创建 Agent: {agent_name}")
             agent = create_builtin_agent(agent_name, OpenAILLM())
@@ -768,7 +768,7 @@ def _execute_agent_task(task_id: str):
         agent = create_builtin_agent(task["agent_name"], OpenAILLM())
 
         # === Session 记忆恢复 ===
-        from simple_agent.core.session_output import get_session_output_manager
+        from simple_agent.services.session_output import get_session_output_manager
         session_manager = get_session_output_manager()
         current_session = session_manager.get_current_session()
 
@@ -931,7 +931,7 @@ async def create_session(
     - **persistent**: 是否持久化（临时会话只在内存中）
     - **name**: 可选会话名称（未提供时自动生成）
     """
-    from simple_agent.core.session_output import (
+    from simple_agent.services.session_output import (
         get_session_output_manager,
         SessionType,
     )
@@ -958,7 +958,7 @@ async def create_session(
 )
 async def list_sessions():
     """列出所有会话"""
-    from simple_agent.core.session_output import get_session_output_manager
+    from simple_agent.services.session_output import get_session_output_manager
 
     manager = get_session_output_manager()
     sessions = manager.list_sessions()
@@ -986,7 +986,7 @@ async def list_sessions():
 )
 async def get_current_session():
     """获取当前会话"""
-    from simple_agent.core.session_output import get_session_output_manager
+    from simple_agent.services.session_output import get_session_output_manager
 
     manager = get_session_output_manager()
     session = manager.get_current_session()
@@ -1017,7 +1017,7 @@ async def switch_session(
 
     - **session_id**: 会话 ID 或别名
     """
-    from simple_agent.core.session_output import get_session_output_manager
+    from simple_agent.services.session_output import get_session_output_manager
 
     manager = get_session_output_manager()
     result = manager.switch_session(request.session_id)
@@ -1044,7 +1044,7 @@ async def delete_session(
     session_id: str,
 ):
     """删除会话"""
-    from simple_agent.core.session_output import get_session_output_manager
+    from simple_agent.services.session_output import get_session_output_manager
 
     manager = get_session_output_manager()
     result = manager.delete_session(session_id)
@@ -1063,7 +1063,7 @@ async def set_session_alias(
     request: SetAliasRequest,
 ):
     """设置会话别名"""
-    from simple_agent.core.session_output import get_session_output_manager
+    from simple_agent.services.session_output import get_session_output_manager
 
     manager = get_session_output_manager()
     result = manager.set_alias(request.session_id, request.alias)
@@ -1086,7 +1086,7 @@ async def promote_session(
 
     - **session_id**: 会话 ID（可选，默认当前会话）
     """
-    from simple_agent.core.session_output import get_session_output_manager
+    from simple_agent.services.session_output import get_session_output_manager
 
     manager = get_session_output_manager()
     session_ref = request.session_id if request else None
@@ -1113,7 +1113,7 @@ async def get_session_history(
     session_id: Optional[str] = Query(None, description="会话 ID（默认当前）"),
 ):
     """获取会话任务历史"""
-    from simple_agent.core.session_output import get_session_output_manager
+    from simple_agent.services.session_output import get_session_output_manager
 
     manager = get_session_output_manager()
     outputs = manager.get_outputs(session_id)
