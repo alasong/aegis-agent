@@ -14,7 +14,11 @@ import os
 import json
 import tempfile
 import shutil
+import sys
 from datetime import datetime
+
+# 添加 server 目录到路径
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'server'))
 
 from simple_agent.core.session_output import (
     SessionType,

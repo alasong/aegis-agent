@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"python -c \\\"from cli import interactive_mode_server, interactive_mode; print('Functions OK')\\\"\",\"description\":\"Verify CLI functions exist\"}",
+  "error": "Exit code 1\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nImportError: cannot import name 'interactive_mode_server' from 'cli' (/home/song/simple-agent/cli.py)",
+  "timestamp": "2026-03-28T00:57:24.615Z",
+  "retry_count": 1
+}
