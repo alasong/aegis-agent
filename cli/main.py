@@ -164,7 +164,7 @@ def interactive_mode(client: ApiClient):
             now = datetime.now()
             print(f"\n📅 **日期时间**：{now.strftime('%Y年%m月%d日 %A %H:%M')}")
             print(f"📍 **位置**：Singapore, Singapore")
-            print(f"🖥️ **Server**：{args.server}")
+            print(f"🖥️ **Server**：{client.base_url}")
             continue
 
         if user_input.startswith("/session"):
