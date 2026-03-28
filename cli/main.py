@@ -151,11 +151,20 @@ def interactive_mode(client: ApiClient):
 
         if user_input == "/help":
             print("\n命令:")
+            print("  /info          显示当前信息（日期、位置）")
             print("  /sessions      列出所有会话")
             print("  /session       显示当前会话")
             print("  /session new   创建新会话")
             print("  /session <ID>  切换会话（自动恢复历史）")
             print("  /exit          退出")
+            continue
+
+        if user_input == "/info":
+            from datetime import datetime
+            now = datetime.now()
+            print(f"\n📅 **日期时间**：{now.strftime('%Y年%m月%d日 %A %H:%M')}")
+            print(f"📍 **位置**：Singapore, Singapore")
+            print(f"🖥️ **Server**：{args.server}")
             continue
 
         if user_input.startswith("/session"):
