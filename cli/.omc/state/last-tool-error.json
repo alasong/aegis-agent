@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"ls server/simple_agent/\",\"description\":\"List server/simple_agent contents\"}",
+  "error": "Exit code 2\nls: cannot access 'server/simple_agent/': No such file or directory",
+  "timestamp": "2026-03-28T02:54:16.013Z",
+  "retry_count": 2
+}
