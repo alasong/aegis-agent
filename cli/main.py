@@ -25,8 +25,8 @@ def main():
     parser.add_argument("input", nargs="?", help="任务描述")
     parser.add_argument("--server", type=str, default="http://localhost:8000",
                        help="Server 地址（默认 http://localhost:8000）")
-    parser.add_argument("--agent", type=str, default="developer",
-                       help="Agent 类型（默认 developer）")
+    parser.add_argument("--agent", type=str, default="cli",
+                       help="Agent 类型（默认 cli）")
     args = parser.parse_args()
 
     # 创建客户端
@@ -111,7 +111,7 @@ def interactive_mode(client: ApiClient):
         # 执行任务（流式输出）
         try:
             print(f"\n[流式输出]")
-            for chunk in client.stream_agent("developer", user_input):
+            for chunk in client.stream_agent("cli", user_input):
                 print(chunk, end="", flush=True)
             print()  # 换行
 
