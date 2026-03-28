@@ -79,19 +79,11 @@ class CommandHandler(ABC):
 def get_session_commands() -> List[CommandHandler]:
     """获取会话管理命令"""
     from .session_cmds import (
-        SessionCommand, SessionListCommand, SessionNewCommand, SessionDelCommand,
-        SessionContinueCommand, SessionPromoteCommand, SessionHistoryCommand,
-        SessionEndCommand, ClearCommand
+        SessionsCommand, SessionCommand, ClearCommand
     )
     return [
+        SessionsCommand(),
         SessionCommand(),
-        SessionListCommand(),
-        SessionNewCommand(),
-        SessionDelCommand(),
-        SessionContinueCommand(),
-        SessionPromoteCommand(),
-        SessionHistoryCommand(),
-        SessionEndCommand(),
         ClearCommand(),
     ]
 

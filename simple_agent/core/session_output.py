@@ -5,6 +5,8 @@ Session Output Manager - 会话输出管理
 1. 会话类型: 临时(TEMPORARY) vs 持久化(PERSISTENT)
 2. 输出组织: 基于会话，支持继续交互
 3. 统一管理: 单一入口管理所有会话状态
+4. 自动命名: 基于任务内容或时间生成友好名称
+5. 友好 ID: 短 ID + 可选别名
 
 目录结构:
 output/
@@ -22,17 +24,15 @@ output/
 
   manager = SessionOutputManager()
 
-  # 创建临时会话（默认）
-  session = manager.create_session()
-
-  # 创建持久化会话
-  session = manager.create_session(SessionType.PERSISTENT, "my_project")
+  # 创建会话（自动命名）
+  session = manager.create_session()  # 临时会话，自动生成名称
+  session = manager.create_session(SessionType.PERSISTENT)  # 持久化
 
   # 保存输出
   manager.save_output(task_id, input_text, result, files)
 
-  # 继续会话
-  manager.continue_session(session_id, message, agent)
+  # 切换会话（自动恢复记忆）
+  manager.switch_session(session_id, agent)
 
   # 升级临时会话
   manager.promote_to_persistent(session_id)
@@ -40,6 +40,7 @@ output/
 
 import json
 import os
+import re
 import uuid
 import shutil
 from datetime import datetime
@@ -56,6 +57,43 @@ class SessionType(Enum):
     """会话类型"""
     TEMPORARY = "temporary"      # 内存会话，不持久化
     PERSISTENT = "persistent"    # 持久化会话
+
+
+def generate_short_id() -> str:
+    """生成短 ID（6位）"""
+    return uuid.uuid4().hex[:6]
+
+
+def generate_friendly_name(task_input: Optional[str] = None) -> str:
+    """
+    生成友好的会话名称
+
+    Args:
+        task_input: 任务输入，用于提取关键词
+
+    Returns:
+        友好的会话名称
+    """
+    timestamp = datetime.now().strftime("%m%d_%H%M")
+
+    if task_input:
+        # 提取英文单词作为关键词
+        words = re.findall(r'[a-zA-Z]{3,}', task_input)
+        if words:
+            # 取前两个关键词
+            keywords = '_'.join(words[:2]).lower()
+            if len(keywords) > 20:
+                keywords = keywords[:20]
+            return f"{keywords}_{timestamp}"
+
+        # 提取中文关键词（取前4个字）
+        chinese = re.findall(r'[\u4e00-\u9fff]+', task_input)
+        if chinese:
+            keyword = chinese[0][:4]
+            return f"{keyword}_{timestamp}"
+
+    # 默认使用时间戳
+    return f"session_{timestamp}"
 
 
 @dataclass
@@ -81,6 +119,9 @@ class Session:
     """会话"""
     session_id: str
     session_type: SessionType
+    name: str = ""  # 友好名称
+    alias: Optional[str] = None  # 别名（用户可设置）
+    summary: str = ""  # 会话摘要
     created_at: str = field(default_factory=lambda: datetime.now().isoformat())
     updated_at: str = field(default_factory=lambda: datetime.now().isoformat())
     memory: Optional[List[Dict]] = None  # 消息历史
@@ -93,10 +134,29 @@ class Session:
     def is_persistent(self) -> bool:
         return self.session_type == SessionType.PERSISTENT
 
+    def get_display_name(self) -> str:
+        """获取显示名称（优先别名 > 名称 > ID）"""
+        if self.alias:
+            return self.alias
+        if self.name:
+            return self.name
+        return self.session_id
+
+    def update_summary(self):
+        """根据任务更新会话摘要"""
+        if self.tasks:
+            first_task = list(self.tasks.values())[0]
+            self.summary = first_task.input[:50]
+            if len(first_task.input) > 50:
+                self.summary += "..."
+
     def to_dict(self) -> Dict[str, Any]:
         return {
             "session_id": self.session_id,
             "session_type": self.session_type.value,
+            "name": self.name,
+            "alias": self.alias,
+            "summary": self.summary,
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "memory": self.memory,
@@ -113,6 +173,9 @@ class Session:
         return cls(
             session_id=data["session_id"],
             session_type=SessionType(data["session_type"]),
+            name=data.get("name", ""),
+            alias=data.get("alias"),
+            summary=data.get("summary", ""),
             created_at=data.get("created_at", datetime.now().isoformat()),
             updated_at=data.get("updated_at", datetime.now().isoformat()),
             memory=data.get("memory"),
@@ -128,25 +191,23 @@ class SessionOutputManager:
         self.output_root = output_root
         self.sessions_dir = os.path.join(output_root, "sessions")
         self._sessions: Dict[str, Session] = {}  # 内存缓存（包括临时和已加载的持久化）
+        self._alias_map: Dict[str, str] = {}  # 别名到 session_id 的映射
         self._current_session: Optional[str] = None
 
         # 确保目录存在
         os.makedirs(self.sessions_dir, exist_ok=True)
 
     def _generate_session_id(self, session_type: SessionType) -> str:
-        """生成会话ID"""
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        short_uuid = uuid.uuid4().hex[:6]
-
-        if session_type == SessionType.TEMPORARY:
-            return f"temp_{timestamp}_{short_uuid}"
-        else:
-            return f"session_{timestamp}_{short_uuid}"
+        """生成会话ID（短格式）"""
+        prefix = "t" if session_type == SessionType.TEMPORARY else "s"
+        return f"{prefix}_{generate_short_id()}"
 
     def create_session(
         self,
         session_type: SessionType = SessionType.TEMPORARY,
         session_id: Optional[str] = None,
+        name: Optional[str] = None,
+        task_input: Optional[str] = None,
         metadata: Optional[Dict[str, Any]] = None
     ) -> Session:
         """
@@ -155,6 +216,8 @@ class SessionOutputManager:
         Args:
             session_type: 会话类型
             session_id: 可选的会话ID（不指定则自动生成）
+            name: 友好名称（不指定则自动生成）
+            task_input: 任务输入（用于自动命名）
             metadata: 会话元数据
 
         Returns:
@@ -163,9 +226,13 @@ class SessionOutputManager:
         if session_id is None:
             session_id = self._generate_session_id(session_type)
 
+        if name is None:
+            name = generate_friendly_name(task_input)
+
         session = Session(
             session_id=session_id,
             session_type=session_type,
+            name=name,
             metadata=metadata or {},
         )
 
@@ -177,7 +244,7 @@ class SessionOutputManager:
             self._create_session_dir(session_id)
             self._save_session_meta(session)
 
-        logger.info(f"[SessionOutput] 创建会话: {session_id} ({session_type.value})")
+        logger.info(f"[SessionOutput] 创建会话: {session_id} ({session_type.value}) [{name}]")
         return session
 
     def _create_session_dir(self, session_id: str) -> str:
@@ -232,55 +299,109 @@ class SessionOutputManager:
                 with open(memory_file, "r", encoding="utf-8") as f:
                     session.memory = json.load(f)
 
+            # 更新别名映射
+            if session.alias:
+                self._alias_map[session.alias] = session.session_id
+
             return session
 
         except (json.JSONDecodeError, KeyError, IOError) as e:
             logger.error(f"[SessionOutput] 加载会话失败: {session_id}, 错误: {e}")
             return None
 
-    def get_session(self, session_id: str) -> Optional[Session]:
+    def _resolve_session_id(self, session_ref: str) -> Optional[str]:
+        """
+        解析会话引用（支持 ID、别名、名称）
+
+        Args:
+            session_ref: 会话引用（ID、别名或名称）
+
+        Returns:
+            会话 ID
+        """
+        # 直接匹配 ID
+        if session_ref in self._sessions:
+            return session_ref
+
+        # 检查别名
+        if session_ref in self._alias_map:
+            return self._alias_map[session_ref]
+
+        # 按名称搜索
+        for sid, session in self._sessions.items():
+            if session.name == session_ref or session.session_id == session_ref:
+                return sid
+
+        return None
+
+    def get_session(self, session_ref: str) -> Optional[Session]:
         """
         获取会话（从内存或磁盘）
 
         Args:
-            session_id: 会话ID
+            session_ref: 会话引用（ID、别名或名称）
 
         Returns:
             会话对象，不存在返回None
         """
-        # 先检查内存缓存
-        if session_id in self._sessions:
-            return self._sessions[session_id]
+        session_id = self._resolve_session_id(session_ref)
+        if not session_id:
+            # 尝试从磁盘加载
+            session = self._load_session(session_ref)
+            if session:
+                self._sessions[session.session_id] = session
+                return session
+            return None
 
-        # 尝试从磁盘加载（持久化会话）
-        session = self._load_session(session_id)
-        if session:
-            self._sessions[session_id] = session
-
-        return session
+        return self._sessions.get(session_id)
 
     def get_current_session(self) -> Optional[Session]:
         """获取当前会话"""
         if self._current_session:
-            return self.get_session(self._current_session)
+            return self._sessions.get(self._current_session)
         return None
 
-    def switch_session(self, session_id: str) -> bool:
+    def switch_session(self, session_ref: str, agent: Any = None) -> bool:
         """
-        切换会话
+        切换会话（自动恢复记忆）
 
         Args:
-            session_id: 目标会话ID
+            session_ref: 会话引用（ID、别名或名称）
+            agent: Agent 实例（用于恢复记忆）
 
         Returns:
             是否成功
         """
-        session = self.get_session(session_id)
-        if session:
-            self._current_session = session_id
-            logger.info(f"[SessionOutput] 切换到会话: {session_id}")
-            return True
-        return False
+        session = self.get_session(session_ref)
+        if not session:
+            # 尝试从磁盘加载
+            session = self._load_session(session_ref)
+            if session:
+                self._sessions[session.session_id] = session
+            else:
+                return False
+
+        self._current_session = session.session_id
+
+        # 恢复记忆到 Agent
+        if agent and session.memory:
+            if hasattr(agent, "memory"):
+                if hasattr(agent.memory, "load_messages"):
+                    agent.memory.load_messages(session.memory)
+                elif hasattr(agent.memory, "messages"):
+                    agent.memory.messages = session.memory
+                elif hasattr(agent.memory, "clear") and hasattr(agent.memory, "add_user"):
+                    agent.memory.clear()
+                    for msg in session.memory:
+                        role = msg.get("role", "user")
+                        content = msg.get("content", "")
+                        if role == "user":
+                            agent.memory.add_user(content)
+                        elif role == "assistant":
+                            agent.memory.add_assistant(content)
+
+        logger.info(f"[SessionOutput] 切换到会话: {session.session_id} [{session.name}]")
+        return True
 
     def save_output(
         self,
@@ -305,8 +426,11 @@ class SessionOutputManager:
         """
         session = self.get_current_session()
         if not session:
-            # 自动创建临时会话
-            session = self.create_session(SessionType.TEMPORARY)
+            # 自动创建临时会话（带自动命名）
+            session = self.create_session(
+                SessionType.TEMPORARY,
+                task_input=input_text
+            )
 
         # 创建任务输出
         task_output = TaskOutput(
@@ -319,6 +443,10 @@ class SessionOutputManager:
 
         session.tasks[task_id] = task_output
         session.updated_at = datetime.now().isoformat()
+
+        # 更新会话摘要
+        if not session.summary:
+            session.update_summary()
 
         output_path = ""
 
@@ -394,18 +522,18 @@ class SessionOutputManager:
 
         return True
 
-    def get_outputs(self, session_id: Optional[str] = None) -> List[TaskOutput]:
+    def get_outputs(self, session_ref: Optional[str] = None) -> List[TaskOutput]:
         """
         获取会话的所有输出
 
         Args:
-            session_id: 会话ID，None则使用当前会话
+            session_ref: 会话引用，None则使用当前会话
 
         Returns:
             任务输出列表
         """
-        if session_id:
-            session = self.get_session(session_id)
+        if session_ref:
+            session = self.get_session(session_ref)
         else:
             session = self.get_current_session()
 
@@ -414,58 +542,18 @@ class SessionOutputManager:
 
         return list(session.tasks.values())
 
-    def continue_session(
-        self,
-        session_id: str,
-        message: str,
-        agent: Any
-    ) -> Any:
-        """
-        继续会话交互
-
-        Args:
-            session_id: 会话ID
-            message: 新消息
-            agent: Agent实例
-
-        Returns:
-            Agent执行结果
-        """
-        session = self.get_session(session_id)
-        if not session:
-            raise ValueError(f"会话不存在: {session_id}")
-
-        # 恢复记忆到Agent
-        if session.memory and hasattr(agent, "memory"):
-            if hasattr(agent.memory, "load_messages"):
-                agent.memory.load_messages(session.memory)
-            elif hasattr(agent.memory, "messages"):
-                agent.memory.messages = session.memory
-
-        # 切换到该会话
-        self._current_session = session_id
-
-        # 执行新消息
-        result = agent.run(message, verbose=True)
-
-        # 保存新的记忆
-        if hasattr(agent, "memory") and hasattr(agent.memory, "get_messages"):
-            self.save_memory(agent.memory.get_messages())
-
-        return result
-
-    def promote_to_persistent(self, session_id: Optional[str] = None) -> bool:
+    def promote_to_persistent(self, session_ref: Optional[str] = None) -> bool:
         """
         将临时会话升级为持久化会话
 
         Args:
-            session_id: 会话ID，None则使用当前会话
+            session_ref: 会话引用，None则使用当前会话
 
         Returns:
             是否成功
         """
-        if session_id:
-            session = self.get_session(session_id)
+        if session_ref:
+            session = self.get_session(session_ref)
         else:
             session = self.get_current_session()
 
@@ -477,7 +565,7 @@ class SessionOutputManager:
 
         # 升级
         old_id = session.session_id
-        new_id = self._generate_session_id(SessionType.PERSISTENT)
+        new_id = f"s_{generate_short_id()}"
 
         session.session_id = new_id
         session.session_type = SessionType.PERSISTENT
@@ -504,66 +592,65 @@ class SessionOutputManager:
         logger.info(f"[SessionOutput] 升级会话: {old_id} -> {new_id}")
         return True
 
-    def close_session(self, session_id: Optional[str] = None) -> bool:
+    def set_alias(self, session_ref: str, alias: str) -> bool:
         """
-        关闭会话
+        设置会话别名
 
         Args:
-            session_id: 会话ID，None则使用当前会话
+            session_ref: 会话引用
+            alias: 别名
 
         Returns:
             是否成功
         """
-        if session_id:
-            session = self.get_session(session_id)
-        else:
-            session = self.get_current_session()
-
+        session = self.get_session(session_ref)
         if not session:
             return False
 
-        # 持久化会话：保存元数据
+        # 移除旧别名
+        if session.alias and session.alias in self._alias_map:
+            del self._alias_map[session.alias]
+
+        session.alias = alias
+        self._alias_map[alias] = session.session_id
+
         if session.is_persistent():
             self._save_session_meta(session)
 
-        # 从内存移除（临时会话会丢失）
-        if session.session_id in self._sessions:
-            del self._sessions[session.session_id]
-
-        if self._current_session == session.session_id:
-            self._current_session = None
-
-        logger.info(f"[SessionOutput] 关闭会话: {session.session_id}")
         return True
 
-    def delete_session(self, session_id: str) -> bool:
+    def delete_session(self, session_ref: str) -> bool:
         """
         删除会话（包括磁盘数据）
 
         Args:
-            session_id: 会话ID
+            session_ref: 会话引用
 
         Returns:
             是否成功
         """
-        session = self.get_session(session_id)
+        session = self.get_session(session_ref)
         if not session:
             return False
 
+        # 移除别名
+        if session.alias and session.alias in self._alias_map:
+            del self._alias_map[session.alias]
+
         # 从内存移除
-        if session_id in self._sessions:
-            del self._sessions[session_id]
+        if session.session_id in self._sessions:
+            del self._sessions[session.session_id]
 
         # 删除磁盘数据
         if session.is_persistent():
-            session_dir = self._get_session_dir(session_id)
+            session_dir = self._get_session_dir(session.session_id)
             if os.path.exists(session_dir):
                 shutil.rmtree(session_dir)
 
-        if self._current_session == session_id:
+        if self._current_session == session.session_id:
             self._current_session = None
 
-        logger.info(f"[SessionOutput] 删除会话: {session_id}")
+        logger.info(f"[SessionOutput] 删除会话: {session.session_id}")
         return True
 
     def list_sessions(self, session_type: Optional[SessionType] = None) -> List[Dict[str, Any]]:
@@ -583,6 +670,10 @@ class SessionOutputManager:
             if session_type is None or session.session_type == session_type:
                 result.append({
                     "session_id": session.session_id,
+                    "name": session.name,
+                    "alias": session.alias,
+                    "display_name": session.get_display_name(),
+                    "summary": session.summary,
                     "session_type": session.session_type.value,
                     "created_at": session.created_at,
                     "updated_at": session.updated_at,
@@ -604,7 +695,11 @@ class SessionOutputManager:
                                         data = json.load(f)
                                     result.append({
                                         "session_id": data["session_id"],
-                                        "session_type": data["session_type"],
+                                        "name": data.get("name", ""),
+                                        "alias": data.get("alias"),
+                                        "display_name": data.get("alias") or data.get("name") or data["session_id"],
+                                        "summary": data.get("summary", ""),
+                                        "session_type": data.get("session_type", "persistent"),
                                         "created_at": data.get("created_at", ""),
                                         "updated_at": data.get("updated_at", ""),
                                         "task_count": len(data.get("tasks", {})),
