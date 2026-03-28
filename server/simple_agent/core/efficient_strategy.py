@@ -125,7 +125,10 @@ class EfficientPlanStrategy(ExecutionStrategy):
 可用工具：
 {tools_desc}
 
-请分析任务并判断是否需要使用工具。
+## 强制规则（违反即错误）
+1. **时间相关查询必须调用工具**：涉及"今天/昨天/去年/本月/当前/几号/星期"等相对时间，必须先调用 GetContextTool 获取真实日期
+2. **实时数据必须查工具**：天气/新闻/股价等实时信息，必须调用 WebSearchTool
+3. **位置相关查询**：涉及"本地/附近/这里"等，必须调用 GetContextTool 获取位置
 
 输出 JSON 格式（不要有其他内容）：
 {{
