@@ -15,7 +15,7 @@ import os
 # 添加项目根目录到路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from simple_agent.client import ApiClient, ServerNotAvailableError
+from cli.api_client import ApiClient, ServerNotAvailableError
 import argparse
 import time
 
@@ -48,20 +48,10 @@ def main():
         print(f"  任务: {args.input[:50]}{'...' if len(args.input) > 50 else ''}")
 
         try:
-            task_id = client.run_agent(args.agent, args.input)
-            print(f"\n[任务提交] {task_id}")
-
-            # 等待结果
-            while True:
-                task_status = client.get_task_status(task_id)
-                if task_status["status"] == "completed":
-                    result = task_status.get("output", "")
-                    print(f"\n[结果]\n{result[:1000]}{'...' if len(result) > 1000 else ''}")
-                    break
-                elif task_status["status"] == "failed":
-                    print(f"\n[失败] {task_status.get('error', '未知错误')}")
-                    break
-                time.sleep(0.5)
+            print(f"\n[流式输出]")
+            for chunk in client.stream_agent(args.agent, args.input):
+                print(chunk, end="", flush=True)
+            print()  # 换行
 
         except ServerNotAvailableError as e:
             print(f"\n[错误] Server 不可用: {e}")
@@ -103,38 +93,34 @@ def interactive_mode(client: ApiClient):
 
         if user_input == "/help":
             print("\n命令:")
-            print("  /sessions    列出会话")
-            print("  /session     当前会话")
-            print("  /session <ID> 切换会话")
-            print("  /exit        退出")
+            print("  /sessions      列出所有会话")
+            print("  /session       显示当前会话")
+            print("  /session new   创建新会话")
+            print("  /session <ID>  切换会话（自动恢复历史）")
+            print("  /exit          退出")
             continue
 
         if user_input.startswith("/session"):
             handle_session_command(client, user_input)
             continue
 
-        # 执行任务
-        try:
-            task_id = client.run_agent("developer", user_input)
-            print(f"\n[提交] {task_id}")
+        if user_input == "/sessions":
+            handle_session_command(client, "/session list")
+            continue
 
-            while True:
-                task_status = client.get_task_status(task_id)
-                if task_status["status"] == "completed":
-                    result = task_status.get("output", "")
-                    print(f"\n{result[:500]}{'...' if len(result) > 500 else ''}")
-                    break
-                elif task_status["status"] == "failed":
-                    print(f"\n[失败] {task_status.get('error')}")
-                    break
-                time.sleep(0.5)
+        # 执行任务（流式输出）
+        try:
+            print(f"\n[流式输出]")
+            for chunk in client.stream_agent("developer", user_input):
+                print(chunk, end="", flush=True)
+            print()  # 换行
 
         except Exception as e:
             print(f"\n[错误] {e}")
 
 
 def handle_session_command(client: ApiClient, cmd: str):
-    """处理会话命令"""
+    """处理会话命令（支持历史恢复）"""
     parts = cmd.split(maxsplit=1)
     subcmd = parts[1] if len(parts) > 1 else ""
 
@@ -142,13 +128,31 @@ def handle_session_command(client: ApiClient, cmd: str):
         if subcmd == "new":
             result = client.create_session()
             print(f"\n已创建会话: {result.get('session_id')}")
+        elif subcmd == "list":
+            sessions = client.list_sessions()
+            print(f"\n会话列表 ({len(sessions)} 个):")
+            for s in sessions:
+                current = " [当前]" if s.get("is_current") else ""
+                name = s.get("alias") or s.get("name") or s.get("session_id")
+                print(f"  - {name}{current} ({s.get('task_count', 0)} 任务)")
         elif subcmd:
+            # 切换会话
             result = client.switch_session(subcmd)
             print(f"\n已切换: {result.get('message', subcmd)}")
+
+            # 获取历史记录
+            history = client.get_session_history()
+            if history:
+                print(f"\n历史记录 ({len(history)} 条):")
+                for i, task in enumerate(history[-5:], 1):  # 显示最近 5 条
+                    input_preview = task.get("input", "")[:30]
+                    print(f"  {i}. {input_preview}...")
         else:
             current = client.get_current_session()
             if current:
-                print(f"\n当前会话: {current.get('name', current.get('session_id'))}")
+                name = current.get("alias") or current.get("name") or current.get("session_id")
+                print(f"\n当前会话: {name}")
+                print(f"  任务数: {current.get('task_count', 0)}")
             else:
                 print("\n当前无会话")
     except Exception as e:

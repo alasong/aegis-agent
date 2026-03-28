@@ -7,11 +7,12 @@ API Routes - API 路由定义
 import asyncio
 import threading
 import uuid
+import json
 from datetime import datetime
 from typing import Dict, Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Query
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from .models import (
     TaskStatus,
@@ -94,6 +95,64 @@ async def health_check():
 # ============================================================================
 
 @router.post(
+    "/session/{session_id}/task",
+    tags=["Session"]
+)
+async def execute_session_task(
+    session_id: str,
+    agent_name: str = Query(..., description="Agent 名称"),
+    input_text: str = Query(..., alias="input", description="输入内容"),
+    config: Optional[str] = Query(None, description="配置（JSON 格式）"),
+):
+    """
+    在指定 Session 中执行任务（推荐入口）
+
+    自动绑定 Session 上下文，恢复/保存记忆。
+    """
+    from simple_agent.core.task_coordinator import get_coordinator
+
+    # 解析配置
+    parsed_config = {}
+    if config:
+        try:
+            parsed_config = json.loads(config)
+        except json.JSONDecodeError:
+            pass
+
+    coordinator = get_coordinator()
+
+    # 同步执行（在后台线程）
+    def run_task():
+        return coordinator.execute(
+            input_text=input_text,
+            session_id=session_id,
+            agent_name=agent_name,
+            config=parsed_config,
+            verbose=parsed_config.get("verbose", True),
+            debug=parsed_config.get("debug", False),
+            timeout=parsed_config.get("timeout", 300),
+        )
+
+    result_container = {"result": None}
+    thread = threading.Thread(target=lambda: result_container.update({"result": run_task()}))
+    thread.start()
+    thread.join(timeout=parsed_config.get("timeout", 300) + 10)
+
+    result = result_container.get("result")
+    if result:
+        return {
+            "task_id": result.task_id,
+            "status": result.status.value,
+            "output": result.output,
+            "error": result.error,
+            "session_id": result.session_id,
+            "execution_time": result.execution_time,
+        }
+    else:
+        return {"error": "任务执行超时"}
+
+
+@router.post(
     "/agent/run",
     response_model=AgentRunResponse,
     tags=["Agent"]
@@ -136,6 +195,124 @@ async def run_agent(
         task_id=task_id,
         status=TaskStatus.RUNNING,
         message="任务已提交，正在处理中"
+    )
+
+
+@router.get(
+    "/agent/stream",
+    tags=["Agent"]
+)
+async def stream_agent(
+    agent_name: str = Query(..., description="Agent 名称"),
+    input_text: str = Query(..., alias="input", description="输入内容"),
+    config: Optional[str] = Query(None, description="配置（JSON 格式）"),
+):
+    """
+    流式运行 Agent（SSE）
+
+    返回 Server-Sent Events 流，格式：
+    - data: {"type": "output", "content": "..."}  - 输出内容
+    - data: {"type": "error", "message": "..."}   - 错误信息
+    - data: {"type": "done", "task_id": "..."}    - 完成
+    """
+    import queue
+
+    # 解析配置
+    parsed_config = {}
+    if config:
+        try:
+            parsed_config = json.loads(config)
+        except json.JSONDecodeError:
+            parsed_config = {}
+
+    # 创建输出队列
+    output_queue = queue.Queue()
+    task_id = str(uuid.uuid4())
+
+    def run_agent_thread():
+        """在线程中运行 Agent（支持 Session 记忆）"""
+        try:
+            from builtin_agents import create_builtin_agent
+            from simple_agent.core.llm import OpenAILLM
+            from simple_agent.core.session_output import get_session_output_manager
+
+            agent = create_builtin_agent(agent_name, OpenAILLM())
+
+            # === Session 记忆恢复 ===
+            session_manager = get_session_output_manager()
+            current_session = session_manager.get_current_session()
+
+            if current_session and current_session.memory:
+                if hasattr(agent, "memory") and hasattr(agent.memory, "messages"):
+                    agent.memory.messages = current_session.memory.copy()
+
+            # 执行
+            result = agent.run(
+                input_text,
+                verbose=parsed_config.get("verbose", True),
+                debug=parsed_config.get("debug", False),
+            )
+
+            # === Session 记忆保存 ===
+            if current_session:
+                if hasattr(agent, "memory") and hasattr(agent.memory, "messages"):
+                    session_manager.save_memory(agent.memory.messages)
+                session_manager.save_output(task_id, input_text, result)
+
+            output_queue.put(("done", result))
+        except Exception as e:
+            output_queue.put(("error", str(e)))
+
+    # 启动线程
+    thread = threading.Thread(target=run_agent_thread)
+    thread.start()
+
+    async def generate_sse():
+        """生成 SSE 流"""
+        # 发送开始事件
+        yield f"data: {json.dumps({'type': 'start', 'task_id': task_id})}\n\n"
+
+        timeout = parsed_config.get("timeout", 300)
+        start_time = asyncio.get_event_loop().time()
+
+        while True:
+            # 检查超时
+            elapsed = asyncio.get_event_loop().time() - start_time
+            if elapsed > timeout:
+                yield f"data: {json.dumps({'type': 'error', 'message': f'执行超时（{timeout}秒）'})}\n\n"
+                break
+
+            # 检查线程状态和队列
+            if not thread.is_alive() and output_queue.empty():
+                # 线程结束但没有输出，可能已完成
+                break
+
+            try:
+                # 从队列获取输出（非阻塞检查）
+                event_type, content = output_queue.get(timeout=0.1)
+                if event_type == "done":
+                    yield f"data: {json.dumps({'type': 'done', 'task_id': task_id, 'result': content})}\n\n"
+                    break
+                elif event_type == "error":
+                    yield f"data: {json.dumps({'type': 'error', 'message': content})}\n\n"
+                    break
+                else:
+                    yield f"data: {json.dumps({'type': 'output', 'content': content})}\n\n"
+            except queue.Empty:
+                # 队列空，继续等待
+                await asyncio.sleep(0.05)
+                continue
+
+        # 等待线程结束
+        thread.join(timeout=1)
+
+    return StreamingResponse(
+        generate_sse(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+        }
     )
 
 
@@ -564,7 +741,7 @@ def _execute_scheduled_task(scheduled_task):
 # ============================================================================
 
 def _execute_agent_task(task_id: str):
-    """后台执行 Agent 任务"""
+    """后台执行 Agent 任务（支持 Session 记忆）"""
     task = _tasks.get(task_id)
     if not task:
         return
@@ -578,11 +755,22 @@ def _execute_agent_task(task_id: str):
         tracker = get_tracker()
         tracker.start_task(task_id, task["agent_name"])
 
-        # 创建并执行 Agent
+        # 创建 Agent
         from builtin_agents import create_builtin_agent
         from simple_agent.core.llm import OpenAILLM
 
         agent = create_builtin_agent(task["agent_name"], OpenAILLM())
+
+        # === Session 记忆恢复 ===
+        from simple_agent.core.session_output import get_session_output_manager
+        session_manager = get_session_output_manager()
+        current_session = session_manager.get_current_session()
+
+        # 恢复记忆到 Agent
+        if current_session and current_session.memory:
+            if hasattr(agent, "memory") and hasattr(agent.memory, "messages"):
+                agent.memory.messages = current_session.memory.copy()
+                print(f"[Session] 恢复 {len(current_session.memory)} 条历史消息")
 
         # 执行任务（同步调用，在后台线程中运行）
         config = task.get("config", {})
@@ -597,6 +785,21 @@ def _execute_agent_task(task_id: str):
         task["output"] = result
         task["status"] = TaskStatus.COMPLETED
         task["completed_at"] = datetime.now()
+
+        # === Session 记忆保存 ===
+        if current_session:
+            # 保存对话记忆
+            if hasattr(agent, "memory") and hasattr(agent.memory, "messages"):
+                session_manager.save_memory(agent.memory.messages)
+
+            # 保存输出
+            session_manager.save_output(
+                task_id=task_id,
+                input_text=task["input"],
+                result=result,
+                files=task.get("files", []),
+            )
+            print(f"[Session] 保存输出到 {current_session.session_id}")
 
         # 更新用量追踪
         tracker.complete_task(task_id, "completed")

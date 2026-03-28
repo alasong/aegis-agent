@@ -34,12 +34,30 @@ from dataclasses import dataclass
 
 class ApiClientError(Exception):
     """API 客户端错误"""
-    pass
+
+    def __init__(self, message: str, status_code: Optional[int] = None, detail: Optional[str] = None):
+        super().__init__(message)
+        self.status_code = status_code
+        self.detail = detail
 
 
 class ServerNotAvailableError(ApiClientError):
     """Server 不可用"""
     pass
+
+
+class RetryConfig:
+    """重试配置"""
+
+    def __init__(
+        self,
+        max_retries: int = 3,
+        retry_delay: float = 1.0,
+        retry_on: List[int] = [502, 503, 504],  # 重试的 HTTP 状态码
+    ):
+        self.max_retries = max_retries
+        self.retry_delay = retry_delay
+        self.retry_on = retry_on
 
 
 @dataclass
@@ -54,16 +72,23 @@ class ServerStatus:
 class ApiClient:
     """Server API 客户端"""
 
-    def __init__(self, base_url: str = "http://localhost:8000", timeout: float = 30.0):
+    def __init__(
+        self,
+        base_url: str = "http://localhost:8000",
+        timeout: float = 30.0,
+        retry_config: Optional[RetryConfig] = None,
+    ):
         """
         初始化客户端
 
         Args:
             base_url: Server 地址
             timeout: 请求超时时间（秒）
+            retry_config: 重试配置（可选）
         """
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
+        self.retry_config = retry_config or RetryConfig()
         self._session: Optional[requests.Session] = None
 
     def _get_session(self) -> requests.Session:
@@ -74,13 +99,20 @@ class ApiClient:
             # self._session.headers.update({"X-API-Key": self.api_key})
         return self._session
 
-    def _request(self, method: str, path: str, **kwargs) -> Dict[str, Any]:
+    def _request(
+        self,
+        method: str,
+        path: str,
+        retry: bool = True,
+        **kwargs
+    ) -> Dict[str, Any]:
         """
-        发送 HTTP 请求
+        发送 HTTP 请求（支持重试）
 
         Args:
             method: HTTP 方法
             path: API 路径
+            retry: 是否启用重试
             **kwargs: requests 参数
 
         Returns:
@@ -88,31 +120,106 @@ class ApiClient:
 
         Raises:
             ServerNotAvailableError: Server 不可用
-            ApiClientError: API 错误
+            ApiClientError: API 错误（包含详细信息）
         """
         url = f"{self.base_url}{path}"
         session = self._get_session()
-
         kwargs.setdefault("timeout", self.timeout)
 
-        try:
-            response = session.request(method, url, **kwargs)
+        last_error = None
+        retries = 0
+        max_retries = self.retry_config.max_retries if retry else 0
 
-            if response.status_code >= 500:
-                raise ServerNotAvailableError(f"Server 错误: {response.status_code}")
+        while retries <= max_retries:
+            try:
+                response = session.request(method, url, **kwargs)
 
-            if response.status_code >= 400:
-                error = response.json().get("detail", response.text)
-                raise ApiClientError(f"API 错误: {error}")
+                # 成功响应
+                if response.status_code < 400:
+                    return response.json()
 
-            return response.json()
+                # 5xx 错误 - 可重试
+                if response.status_code >= 500:
+                    detail = ""
+                    try:
+                        detail = response.json().get("detail", "")
+                    except:
+                        detail = response.text[:200]
 
-        except requests.exceptions.ConnectionError:
-            raise ServerNotAvailableError(f"无法连接 Server: {self.base_url}")
-        except requests.exceptions.Timeout:
-            raise ServerNotAvailableError(f"Server 超时: {self.base_url}")
-        except json.JSONDecodeError as e:
-            raise ApiClientError(f"响应解析失败: {e}")
+                    if response.status_code in self.retry_config.retry_on and retries < max_retries:
+                        retries += 1
+                        last_error = ServerNotAvailableError(
+                            f"Server 错误 {response.status_code}，正在重试 ({retries}/{max_retries})",
+                            status_code=response.status_code,
+                            detail=detail,
+                        )
+                        time.sleep(self.retry_config.retry_delay * retries)
+                        continue
+
+                    raise ServerNotAvailableError(
+                        f"Server 错误: {response.status_code}",
+                        status_code=response.status_code,
+                        detail=detail,
+                    )
+
+                # 4xx 错误 - 不重试
+                if response.status_code >= 400:
+                    detail = ""
+                    try:
+                        resp_json = response.json()
+                        detail = resp_json.get("detail", str(resp_json))
+                    except:
+                        detail = response.text[:200]
+
+                    raise ApiClientError(
+                        f"API 错误 [{response.status_code}]: {detail}",
+                        status_code=response.status_code,
+                        detail=detail,
+                    )
+
+            except requests.exceptions.ConnectionError as e:
+                if retries < max_retries:
+                    retries += 1
+                    last_error = ServerNotAvailableError(
+                        f"无法连接 Server，正在重试 ({retries}/{max_retries})",
+                        status_code=None,
+                        detail=str(e),
+                    )
+                    time.sleep(self.retry_config.retry_delay * retries)
+                    continue
+                raise ServerNotAvailableError(
+                    f"无法连接 Server: {self.base_url}",
+                    status_code=None,
+                    detail=str(e),
+                )
+
+            except requests.exceptions.Timeout as e:
+                if retries < max_retries:
+                    retries += 1
+                    last_error = ServerNotAvailableError(
+                        f"请求超时，正在重试 ({retries}/{max_retries})",
+                        status_code=None,
+                        detail=f"timeout={self.timeout}s",
+                    )
+                    time.sleep(self.retry_config.retry_delay * retries)
+                    continue
+                raise ServerNotAvailableError(
+                    f"Server 超时: {self.base_url}",
+                    status_code=None,
+                    detail=f"timeout={self.timeout}s",
+                )
+
+            except json.JSONDecodeError as e:
+                raise ApiClientError(
+                    f"响应解析失败: {e}",
+                    status_code=None,
+                    detail=str(e),
+                )
+
+        # 所有重试失败
+        if last_error:
+            raise last_error
+        raise ServerNotAvailableError("未知错误", status_code=None, detail="")
 
     # ========================================================================
     # Server 状态
@@ -144,6 +251,36 @@ class ApiClient:
     # ========================================================================
     # Agent 操作
     # ========================================================================
+
+    def execute_session_task(
+        self,
+        session_id: str,
+        agent_name: str,
+        input_text: str,
+        config: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """
+        在指定 Session 中执行任务（推荐入口）
+
+        自动绑定 Session 上下文，恢复/保存记忆。
+
+        Args:
+            session_id: 会话 ID
+            agent_name: Agent 名称
+            input_text: 输入内容
+            config: 可选配置
+
+        Returns:
+            任务结果
+        """
+        params = {
+            "agent_name": agent_name,
+            "input": input_text,
+        }
+        if config:
+            params["config"] = json.dumps(config)
+
+        return self._request("POST", f"/api/v1/session/{session_id}/task", params=params)
 
     def run_agent(
         self,
