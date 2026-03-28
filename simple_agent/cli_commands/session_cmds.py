@@ -52,8 +52,14 @@ class SessionsCommand(CommandHandler):
 
                 display = s.get("alias") or s.get("name") or s.get("session_id")
                 lines.append(f"  {type_tag} {display}{current}")
+
+                # 摘要：优先 summary，否则显示创建时间
                 if s.get("summary"):
-                    lines.append(f"         {s['summary']}")
+                    lines.append(f"         摘要: {s['summary']}")
+                elif s.get("created_at"):
+                    created = s["created_at"][:16].replace("T", " ")
+                    lines.append(f"         创建: {created}")
+
                 lines.append(f"         ID: {s['session_id']} | 任务: {s['task_count']}")
 
             lines.append(f"\n{'─'*50}")
