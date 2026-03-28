@@ -66,7 +66,8 @@ class Agent:
         description: str = "",
         max_iterations: int = 10,
         created_at: Optional[str] = None,
-        instance_id: Optional[str] = None
+        instance_id: Optional[str] = None,
+        enable_efficient_mode: bool = True
     ):
         # 核心组件
         self.llm = llm or LLM()
@@ -76,6 +77,14 @@ class Agent:
         self.max_iterations = max_iterations
         self.created_at = created_at or datetime.now().isoformat()
         self.instance_id = instance_id
+
+        # 高效执行模式
+        self.enable_efficient_mode = enable_efficient_mode
+        self._intent_router = None
+        self._llm_call_count = 0  # LLM 调用计数器
+        if enable_efficient_mode:
+            from .intent_router import IntentRouter
+            self._intent_router = IntentRouter()
 
         # 记忆管理
         self.memory = Memory(system_prompt)
@@ -119,6 +128,26 @@ class Agent:
     def system_prompt(self) -> str:
         """获取系统提示词"""
         return self._system_prompt
+
+    def get_llm_call_count(self) -> int:
+        """获取 LLM 调用次数"""
+        return self._llm_call_count
+
+    def reset_llm_call_count(self) -> int:
+        """重置 LLM 调用计数器，返回之前的值"""
+        count = self._llm_call_count
+        self._llm_call_count = 0
+        return count
+
+    def _call_llm(self, *args, **kwargs):
+        """调用 LLM 并计数"""
+        self._llm_call_count += 1
+        return self.llm.chat(*args, **kwargs)
+
+    async def _call_llm_async(self, *args, **kwargs):
+        """异步调用 LLM 并计数"""
+        self._llm_call_count += 1
+        return await self.llm.chat(*args, **kwargs)
 
     def __repr__(self) -> str:
         return f"<Agent {self.name} v{self.version}>"
@@ -208,6 +237,106 @@ class Agent:
             enable_self_healing: 是否启用自愈能力
             enable_sandbox: 是否启用沙箱模式
             auto_inject_context: 是否自动注入上下文（时间、位置）
+
+        Returns:
+            执行结果
+        """
+        # 高效模式路由：根据意图选择执行路径
+        if self.enable_efficient_mode and self._intent_router:
+            intent = self._intent_router.classify(user_input)
+
+            if intent.type in ("simple", "tool_call"):
+                # 简单任务或工具调用：使用高效路径
+                return self._run_efficient(user_input, verbose=verbose, debug=debug)
+
+            # 复杂任务：继续使用原有流程
+            if verbose and intent.type == "complex":
+                print("[高效模式] 检测到复杂任务，使用完整执行流程")
+
+        return self._run_original(
+            user_input,
+            verbose=verbose,
+            debug=debug,
+            output_dir=output_dir,
+            enable_self_healing=enable_self_healing,
+            enable_sandbox=enable_sandbox,
+            auto_inject_context=auto_inject_context
+        )
+
+    def _run_efficient(self, user_input: str, verbose: bool = True, debug: bool = False) -> str:
+        """
+        高效执行路径
+
+        使用 EfficientPlanStrategy，减少 LLM 调用次数。
+
+        Args:
+            user_input: 用户输入
+            verbose: 是否打印详细过程
+            debug: 是否启用调试
+
+        Returns:
+            执行结果
+        """
+        import asyncio
+        from .efficient_strategy import EfficientPlanStrategy
+
+        strategy = EfficientPlanStrategy()
+
+        try:
+            # 尝试异步执行
+            loop = asyncio.get_event_loop()
+            if loop.is_running():
+                # 如果事件循环已在运行，创建任务
+                import concurrent.futures
+                with concurrent.futures.ThreadPoolExecutor() as executor:
+                    future = executor.submit(
+                        asyncio.run,
+                        strategy.execute(self, user_input, verbose=verbose)
+                    )
+                    result = future.result(timeout=300)
+            else:
+                # 直接运行
+                result = loop.run_until_complete(
+                    strategy.execute(self, user_input, verbose=verbose)
+                )
+
+            # 添加到记忆
+            self.memory.add_user(user_input)
+            self.memory.add_assistant(result.output)
+
+            if debug:
+                print(f"[高效模式] 完成: {result.tool_calls} 工具调用, {result.iterations} 次迭代")
+
+            return result.output
+
+        except Exception as e:
+            # 高效模式失败，回退到原流程
+            if verbose:
+                print(f"[高效模式] 失败: {e}，回退到完整执行流程")
+
+            return self._run_original(user_input, verbose=verbose, debug=debug)
+
+    def _run_original(
+        self,
+        user_input: str,
+        verbose: bool = True,
+        debug: bool = False,
+        output_dir: Optional[str] = None,
+        enable_self_healing: bool = True,
+        enable_sandbox: bool = True,
+        auto_inject_context: bool = False
+    ) -> str:
+        """
+        原有执行流程 - 完整的迭代循环
+
+        Args:
+            user_input: 用户输入
+            verbose: 是否打印详细过程
+            debug: 是否启用调试跟踪
+            output_dir: 输出目录
+            enable_self_healing: 是否启用自愈能力
+            enable_sandbox: 是否启用沙箱模式
+            auto_inject_context: 是否自动注入上下文
 
         Returns:
             执行结果
@@ -315,8 +444,8 @@ class Agent:
                         pending_actions=[]
                     )
 
-                # 推理：调用 LLM
-                response = self.llm.chat(
+                # 推理：调用 LLM（带计数）
+                response = self._call_llm(
                     messages=self.memory.get_messages(),
                     tools=self.tool_registry.get_openai_tools()
                 )

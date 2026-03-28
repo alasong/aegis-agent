@@ -157,6 +157,10 @@ from .async_parallel_executor import (
 # System Prompt Cache
 from .llm import SystemPromptCache, get_system_prompt_cache
 
+# Efficient Execution
+from .intent_router import IntentRouter, IntentResult
+from .efficient_strategy import EfficientPlanStrategy
+
 __all__ = [
     # 核心组件
     "BaseTool",
@@ -261,4 +265,8 @@ __all__ = [
     # System Prompt Cache
     "SystemPromptCache",
     "get_system_prompt_cache",
+    # Efficient Execution
+    "IntentRouter",
+    "IntentResult",
+    "EfficientPlanStrategy",
 ]

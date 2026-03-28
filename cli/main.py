@@ -94,9 +94,19 @@ def main():
 
         try:
             print(f"\n[流式输出]")
+            start_time = time.time()
+            llm_calls = 0
             for chunk in client.stream_agent(args.agent, args.input):
-                print(chunk, end="", flush=True)
+                if chunk.startswith("__META__: "):
+                    # 提取元数据
+                    llm_calls = int(chunk.split(": ", 1)[1])
+                else:
+                    print(chunk, end="", flush=True)
             print()  # 换行
+
+            # 显示统计信息
+            elapsed_time = time.time() - start_time
+            print(f"\n[统计] LLM 调用: {llm_calls} 次 | 端到端耗时: {elapsed_time:.2f}s")
 
         except ServerNotAvailableError as e:
             print(f"\n[错误] Server 不可用: {e}")
@@ -159,9 +169,19 @@ def interactive_mode(client: ApiClient):
         # 执行任务（流式输出）
         try:
             print(f"\n[流式输出]")
+            start_time = time.time()
+            llm_calls = 0
             for chunk in client.stream_agent("cli", user_input):
-                print(chunk, end="", flush=True)
+                if chunk.startswith("__META__: "):
+                    # 提取元数据
+                    llm_calls = int(chunk.split(": ", 1)[1])
+                else:
+                    print(chunk, end="", flush=True)
             print()  # 换行
+
+            # 显示统计信息
+            elapsed_time = time.time() - start_time
+            print(f"\n[统计] LLM 调用: {llm_calls} 次 | 端到端耗时: {elapsed_time:.2f}s")
 
         except Exception as e:
             print(f"\n[错误] {e}")

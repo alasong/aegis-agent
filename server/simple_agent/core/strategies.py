@@ -154,21 +154,27 @@ class TreeOfThoughtStrategy(ExecutionStrategy):
 # 策略工厂
 class StrategyFactory:
     """策略工厂"""
-    
+
     _strategies = {
         "direct": DirectStrategy,
         "plan_reflect": PlanReflectStrategy,
         "tree_of_thought": TreeOfThoughtStrategy,
+        "efficient": None,  # 延迟导入，避免循环依赖
     }
-    
+
     @classmethod
     def create(cls, strategy_name: str, **kwargs) -> ExecutionStrategy:
         """创建策略实例"""
+        if strategy_name == "efficient":
+            # 延迟导入避免循环依赖
+            from .efficient_strategy import EfficientPlanStrategy
+            return EfficientPlanStrategy(**kwargs)
+
         strategy_class = cls._strategies.get(strategy_name)
         if not strategy_class:
             raise ValueError(f"Unknown strategy: {strategy_name}")
         return strategy_class(**kwargs)
-    
+
     @classmethod
     def list_strategies(cls) -> List[str]:
         """列出所有可用策略"""

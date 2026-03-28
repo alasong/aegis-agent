@@ -52,6 +52,7 @@ class TaskStatusResponse(BaseModel):
     started_at: Optional[datetime] = Field(None, description="开始时间")
     completed_at: Optional[datetime] = Field(None, description="完成时间")
     duration: Optional[float] = Field(None, description="执行时长（秒）")
+    llm_calls: Optional[int] = Field(None, description="LLM 调用次数")
     metadata: Optional[Dict[str, Any]] = Field(None, description="元数据")
 
 

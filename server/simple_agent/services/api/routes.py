@@ -282,13 +282,15 @@ async def stream_agent(
 
             # 执行
             print(f"[SSE] 执行任务: {input_text[:50]}...")
+            agent.reset_llm_call_count()  # 重置计数器
             result = agent.run(
                 input_text,
                 verbose=parsed_config.get("verbose", True),
                 debug=parsed_config.get("debug", False),
                 auto_inject_context=True,  # 自动注入时间、位置上下文
             )
-            print(f"[SSE] 任务完成: {result[:100] if result else 'None'}...")
+            llm_calls = agent.get_llm_call_count()  # 获取 LLM 调用次数
+            print(f"[SSE] 任务完成: {result[:100] if result else 'None'}... (LLM 调用: {llm_calls} 次)")
 
             # === Session 记忆保存 ===
             if current_session:
@@ -296,12 +298,12 @@ async def stream_agent(
                     session_manager.save_memory(agent.memory.messages)
                 session_manager.save_output(task_id, input_text, result)
 
-            output_queue.put(("done", result))
+            output_queue.put(("done", result, llm_calls))
         except Exception as e:
             import traceback
             print(f"[SSE] 错误: {e}")
             traceback.print_exc()
-            output_queue.put(("error", str(e)))
+            output_queue.put(("error", str(e), 0))  # error with 0 llm_calls
 
     # 启动线程
     thread = threading.Thread(target=run_agent_thread)
@@ -329,9 +331,9 @@ async def stream_agent(
 
             try:
                 # 从队列获取输出（非阻塞检查）
-                event_type, content = output_queue.get(timeout=0.1)
+                event_type, content, llm_calls = output_queue.get(timeout=0.1)
                 if event_type == "done":
-                    yield f"data: {json.dumps({'type': 'done', 'task_id': task_id, 'result': content})}\n\n"
+                    yield f"data: {json.dumps({'type': 'done', 'task_id': task_id, 'result': content, 'llm_calls': llm_calls})}\n\n"
                     break
                 elif event_type == "error":
                     yield f"data: {json.dumps({'type': 'error', 'message': content})}\n\n"
@@ -480,6 +482,7 @@ async def get_task_status(
             if task.get("started_at") and task.get("completed_at")
             else None
         ),
+        llm_calls=task.get("llm_calls"),
         metadata={
             "type": task.get("type"),
             "agent_name": task.get("agent_name"),
@@ -874,11 +877,18 @@ def _execute_agent_task(task_id: str):
         debug = config.get("debug", False)
         timeout = config.get("timeout", 300)
 
+        # 重置 LLM 调用计数器
+        agent.reset_llm_call_count()
+
         # 在独立线程中执行，支持超时
         result = _run_agent_with_timeout(agent, task["input"], verbose, debug, timeout)
 
+        # 获取 LLM 调用次数
+        llm_calls = agent.get_llm_call_count()
+
         # 更新任务状态
         task["output"] = result
+        task["llm_calls"] = llm_calls  # 保存 LLM 调用次数
         task["status"] = TaskStatus.COMPLETED
         task["completed_at"] = datetime.now()
 

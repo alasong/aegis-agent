@@ -3,9 +3,9 @@
 """
 
 import sys
-sys.path.insert(0, '/home/song/simple-agent')
+sys.path.insert(0, '/home/song/simple-agent/server')
 
-from tools.web_search import WebSearch, fetch_webpage_content
+from simple_agent.tools.web_search import WebSearch, fetch_webpage_content
 
 
 def test_web_search_with_content():

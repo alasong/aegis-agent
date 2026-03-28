@@ -8,6 +8,7 @@ Web Search - 网络搜索功能实现
 import os
 import re
 import requests
+import json
 from typing import Optional, List
 from dataclasses import dataclass
 from bs4 import BeautifulSoup
@@ -20,6 +21,10 @@ from simple_agent.config import TimeoutConfig, APIConfig
 WEB_SEARCH_TIMEOUT = TimeoutConfig.WEB_SEARCH_DEFAULT
 WEB_SEARCH_EXTENDED = TimeoutConfig.WEB_SEARCH_EXTENDED
 WEB_SEARCH_SHORT = TimeoutConfig.WEB_SEARCH_SHORT
+
+# Moonshot/Kimi API 配置
+KIMI_API_BASE = "https://api.moonshot.cn/v1"
+KIMI_MODEL = "moonshot-v1-8k"  # Kimi 模型内置搜索能力
 
 
 def _get_api_endpoint(service: str) -> str:
@@ -74,6 +79,7 @@ def WebSearch(
     bing_api_key = os.environ.get("BING_SEARCH_API_KEY")
     google_api_key = os.environ.get("GOOGLE_SEARCH_API_KEY")
     google_cse_id = os.environ.get("GOOGLE_CSE_ID")
+    kimi_api_key = os.environ.get("MOONSHOT_API_KEY") or os.environ.get("KIMI_API_KEY")
 
     results = None
 
@@ -91,8 +97,18 @@ def WebSearch(
         except Exception as e:
             print(f"[WebSearch] Google API 失败：{e}")
 
+    # 使用 Kimi/Moonshot 搜索（内置网络搜索能力，适合中文内容）
+    if not results and kimi_api_key:
+        try:
+            results = _kimi_search(query, num_results)
+            if results and results.search_results:
+                # Kimi 搜索成功，直接返回（不再降级）
+                return results
+        except Exception as e:
+            print(f"[WebSearch] Kimi 搜索失败：{e}")
+
     # 检测是否是财经相关查询
-    finance_keywords = ["股市", "股票", "财经", "基金", "行情", "热点", "今日", "当前", "最新", "A 股", "港股", "美股"]
+    finance_keywords = ["股市", "股票", "财经", "基金", "行情", "热点", "A 股", "港股", "美股"]
     is_finance_query = any(kw in query.lower() for kw in finance_keywords)
 
     # 财经查询：优先使用中国财经网站（快速响应）
@@ -156,7 +172,7 @@ def _bing_search(
     headers = {"Ocp-Apim-Subscription-Key": api_key}
     params = {"q": search_query, "count": num_results, "mkt": "zh-CN"}
     
-    response = requests.get(endpoint, headers=headers, params=params, timeout=WEB_SEARCH_DEFAULT)
+    response = requests.get(endpoint, headers=headers, params=params, timeout=WEB_SEARCH_TIMEOUT)
     response.raise_for_status()
     
     data = response.json()
@@ -206,7 +222,7 @@ def _google_search(
         "gl": "cn"  # 中国地区
     }
     
-    response = requests.get(endpoint, params=params, timeout=WEB_SEARCH_DEFAULT)
+    response = requests.get(endpoint, params=params, timeout=WEB_SEARCH_TIMEOUT)
     response.raise_for_status()
     
     data = response.json()
@@ -226,6 +242,74 @@ def _google_search(
         search_results=results,
         total_results=total
     )
+
+
+def _kimi_search(
+    query: str,
+    num_results: int = 10
+) -> SearchResults:
+    """
+    使用 Kimi/Moonshot AI 搜索（内置网络搜索能力）
+
+    Kimi 模型具有实时网络搜索能力，适合获取最新信息和中文内容。
+    通过 web_search: True 参数启用联网搜索，需要在消息中明确要求搜索。
+
+    环境变量：MOONSHOT_API_KEY 或 KIMI_API_KEY
+    """
+    api_key = os.environ.get("MOONSHOT_API_KEY") or os.environ.get("KIMI_API_KEY")
+
+    if not api_key:
+        raise ValueError("未配置 Kimi API Key，请设置 MOONSHOT_API_KEY 或 KIMI_API_KEY 环境变量")
+
+    try:
+        response = requests.post(
+            f"{KIMI_API_BASE}/chat/completions",
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+            },
+            json={
+                "model": KIMI_MODEL,
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": "你是一个智能搜索助手。当用户询问实时信息时，请使用联网搜索获取最新数据。"
+                    },
+                    {
+                        "role": "user",
+                        "content": f"请联网搜索：{query}"
+                    }
+                ],
+                "web_search": True,  # 启用联网搜索
+                "temperature": 0.3,
+            },
+            timeout=WEB_SEARCH_TIMEOUT
+        )
+
+        response.raise_for_status()
+        data = response.json()
+
+        # 提取响应内容
+        content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+
+        # Kimi web_search 直接返回搜索结果文本
+        results = []
+        if content and len(content) > 50:
+            results.append(SearchResult(
+                title=f"搜索: {query[:50]}",
+                url="",
+                snippet=content[:2000],  # 限制长度
+                source="Kimi"
+            ))
+
+        return SearchResults(
+            query=query,
+            search_results=results,
+            total_results=len(results)
+        )
+
+    except requests.exceptions.RequestException as e:
+        raise Exception(f"Kimi API 请求失败: {e}")
 
 
 def _duckduckgo_search(
@@ -469,7 +553,7 @@ def _get_finance_rss(query: str, num_results: int = 10) -> List[SearchResult]:
             headers = {
                 "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X) AppleWebKit/605.1.15"
             }
-            response = requests.get(url, headers=headers, timeout=WEB_SEARCH_DEFAULT)
+            response = requests.get(url, headers=headers, timeout=WEB_SEARCH_TIMEOUT)
             if response.status_code != 200:
                 continue
 

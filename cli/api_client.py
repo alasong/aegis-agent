@@ -369,6 +369,9 @@ class ApiClient:
 
         Returns:
             Iterator[str]: 输出流
+
+        Note:
+            最后一个 yield 会是包含元数据的字符串，格式: "__META__: {llm_calls}"
         """
         url = f"{self.base_url}/api/v1/agent/stream"
         session = self._get_session()
@@ -396,7 +399,12 @@ class ApiClient:
                                     yield data.get("content", "")
                                 elif data.get("type") == "done":
                                     # 返回最终结果
-                                    yield data.get("result", "")
+                                    result = data.get("result", "")
+                                    llm_calls = data.get("llm_calls", 0)
+                                    if result:
+                                        yield result
+                                    # 返回元数据标记
+                                    yield f"__META__: {llm_calls}"
                                     break
                                 elif data.get("type") == "error":
                                     raise ApiClientError(data.get("message", "未知错误"))
