@@ -140,6 +140,23 @@ from .agent_pool import (
     ParallelAgentExecutor,
 )
 
+# Connection Pool
+from .connection_pool import (
+    ConnectionPoolManager,
+    ThreePoolCoordinator,
+    get_connection_pool,
+)
+
+# Async Parallel Executor
+from .async_parallel_executor import (
+    AsyncParallelAgentExecutor,
+    AsyncTaskResult,
+    run_parallel_agents,
+)
+
+# System Prompt Cache
+from .llm import SystemPromptCache, get_system_prompt_cache
+
 __all__ = [
     # 核心组件
     "BaseTool",
@@ -233,4 +250,15 @@ __all__ = [
     "StatelessAgentPool",
     "ContextTemplatePool",
     "ParallelAgentExecutor",
+    # Connection Pool
+    "ConnectionPoolManager",
+    "ThreePoolCoordinator",
+    "get_connection_pool",
+    # Async Parallel Executor
+    "AsyncParallelAgentExecutor",
+    "AsyncTaskResult",
+    "run_parallel_agents",
+    # System Prompt Cache
+    "SystemPromptCache",
+    "get_system_prompt_cache",
 ]

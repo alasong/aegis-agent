@@ -144,6 +144,47 @@ class Agent:
             # 工具执行异常（不中断整个任务）
             return ToolResult(success=False, output="", error=f"工具执行异常: {str(e)}")
 
+    def _execute_tools_parallel(self, tool_calls: list) -> list:
+        """
+        并行执行多个工具调用
+
+        Args:
+            tool_calls: 工具调用列表
+
+        Returns:
+            结果列表 [(tool_call, ToolResult), ...]
+        """
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+
+        results = []
+
+        # 单工具直接执行
+        if len(tool_calls) == 1:
+            tc = tool_calls[0]
+            result = self._execute_tool(tc["name"], tc["arguments"])
+            return [(tc, result)]
+
+        # 多工具并行执行
+        with ThreadPoolExecutor(max_workers=min(len(tool_calls), 5)) as executor:
+            future_to_tc = {}
+            for tc in tool_calls:
+                future = executor.submit(
+                    self._execute_tool,
+                    tc["name"],
+                    tc["arguments"]
+                )
+                future_to_tc[future] = tc
+
+            for future in as_completed(future_to_tc):
+                tc = future_to_tc[future]
+                try:
+                    result = future.result(timeout=60)
+                except Exception as e:
+                    result = ToolResult(success=False, output="", error=str(e))
+                results.append((tc, result))
+
+        return results
+
     # ==================== 运行主循环 ====================
 
     def run(
@@ -315,14 +356,13 @@ class Agent:
                     }} for tc in tool_calls
                 ])
 
-                # 行动：执行所有工具调用
-                for tool_call in tool_calls:
+                # 行动：并行执行所有工具调用
+                parallel_results = self._execute_tools_parallel(tool_calls)
+
+                for tool_call, result in parallel_results:
                     tool_name = tool_call["name"]
                     arguments = tool_call["arguments"]
                     tool_id = tool_call["id"]
-
-                    # 执行工具
-                    result = self._execute_tool(tool_name, arguments)
 
                     # 如果工具执行失败，检查是否是需要确认的错误
                     if not result.success and result.error and "等待确认" in result.error:

@@ -22,7 +22,132 @@ LLM - OpenAI 兼容的 LLM 客户端
 import json
 import os
 import time
+import hashlib
 from typing import Optional
+from collections import OrderedDict
+
+
+class SystemPromptCache:
+    """
+    System Prompt 缓存
+
+    特性：
+    - Hash-based 缓存键
+    - TTL 过期策略
+    - LRU 淘汰策略
+    - 缓存命中/未命中统计
+    """
+
+    def __init__(self, max_size: int = 100, ttl_seconds: int = 3600):
+        """
+        初始化缓存
+
+        Args:
+            max_size: 最大缓存条目数
+            ttl_seconds: 缓存过期时间（秒）
+        """
+        self._cache: OrderedDict = OrderedDict()
+        self._max_size = max_size
+        self._ttl = ttl_seconds
+        self._stats = {
+            "hits": 0,
+            "misses": 0,
+            "evictions": 0
+        }
+
+    def _hash_prompt(self, prompt: str) -> str:
+        """生成 prompt 的 hash 键"""
+        return hashlib.sha256(prompt.encode()).hexdigest()[:16]
+
+    def get(self, prompt: str) -> Optional[dict]:
+        """
+        从缓存获取 prompt 信息
+
+        Returns:
+            {"hash": str, "cached": True} 如果命中
+            None 如果未命中
+        """
+        key = self._hash_prompt(prompt)
+
+        if key in self._cache:
+            entry = self._cache[key]
+
+            # 检查 TTL
+            if time.time() - entry["timestamp"] > self._ttl:
+                del self._cache[key]
+                self._stats["misses"] += 1
+                return None
+
+            # LRU：移动到末尾
+            self._cache.move_to_end(key)
+            self._stats["hits"] += 1
+
+            return {
+                "hash": key,
+                "cached": True,
+                "created_at": entry["timestamp"]
+            }
+
+        self._stats["misses"] += 1
+        return None
+
+    def set(self, prompt: str, metadata: Optional[dict] = None) -> str:
+        """
+        将 prompt 添加到缓存
+
+        Returns:
+            缓存键（hash）
+        """
+        key = self._hash_prompt(prompt)
+
+        # LRU 淘汰
+        if len(self._cache) >= self._max_size:
+            self._cache.popitem(last=False)
+            self._stats["evictions"] += 1
+
+        self._cache[key] = {
+            "prompt": prompt[:100] + "..." if len(prompt) > 100 else prompt,
+            "timestamp": time.time(),
+            "metadata": metadata or {}
+        }
+
+        return key
+
+    def warm_up(self, prompts: dict[str, str]):
+        """
+        预热缓存
+
+        Args:
+            prompts: {name: prompt_content} 字典
+        """
+        for name, prompt in prompts.items():
+            self.set(prompt, {"name": name})
+
+    def get_stats(self) -> dict:
+        """获取缓存统计信息"""
+        total = self._stats["hits"] + self._stats["misses"]
+        hit_rate = self._stats["hits"] / total if total > 0 else 0
+
+        return {
+            **self._stats,
+            "size": len(self._cache),
+            "max_size": self._max_size,
+            "hit_rate": round(hit_rate, 4),
+            "ttl_seconds": self._ttl
+        }
+
+    def clear(self):
+        """清空缓存"""
+        self._cache.clear()
+
+
+# 全局 System Prompt 缓存实例
+_system_prompt_cache = SystemPromptCache()
+
+
+def get_system_prompt_cache() -> SystemPromptCache:
+    """获取全局 System Prompt 缓存"""
+    return _system_prompt_cache
 
 
 class LLM:
@@ -120,13 +245,14 @@ class LLM:
 
         raise RuntimeError(f"LLM 调用失败（{self.max_retries}次重试）: {last_error}")
 
-    def chat(self, messages: list[dict], tools: Optional[list[dict]] = None) -> dict:
+    def chat(self, messages: list[dict], tools: Optional[list[dict]] = None, stream: bool = False) -> dict:
         """
         调用 LLM 聊天接口
 
         Args:
             messages: 对话历史，格式为 [{"role": "user|assistant|system", "content": "..."}]
             tools: 可用工具列表（OpenAI 工具格式）
+            stream: 是否使用流式输出
 
         Returns:
             {
@@ -136,9 +262,98 @@ class LLM:
             }
         """
         try:
+            if stream:
+                return self._chat_streaming(messages, tools)
             return self._chat_with_retry(messages, tools)
         except Exception as e:
             raise RuntimeError(f"LLM 调用失败: {e}")
+
+    def _chat_streaming(self, messages: list, tools: Optional[list] = None) -> dict:
+        """流式 LLM 调用 - 收集完整响应"""
+        client = self._create_client()
+
+        kwargs = {
+            "model": self.model,
+            "messages": messages,
+            "stream": True
+        }
+        if tools:
+            kwargs["tools"] = tools
+
+        stream = client.chat.completions.create(**kwargs)
+
+        content_chunks = []
+        tool_calls_data = {}
+        finish_reason = None
+
+        for chunk in stream:
+            delta = chunk.choices[0].delta
+
+            if delta.content:
+                content_chunks.append(delta.content)
+
+            if delta.tool_calls:
+                for tc in delta.tool_calls:
+                    idx = tc.index
+                    if idx not in tool_calls_data:
+                        tool_calls_data[idx] = {
+                            "id": tc.id or "",
+                            "name": "",
+                            "arguments": ""
+                        }
+                    if tc.function:
+                        if tc.function.name:
+                            tool_calls_data[idx]["name"] = tc.function.name
+                        if tc.function.arguments:
+                            tool_calls_data[idx]["arguments"] += tc.function.arguments
+
+            if chunk.choices[0].finish_reason:
+                finish_reason = chunk.choices[0].finish_reason
+
+        # 组装结果
+        tool_calls = None
+        if tool_calls_data:
+            tool_calls = []
+            for idx in sorted(tool_calls_data.keys()):
+                tc_data = tool_calls_data[idx]
+                try:
+                    args = json.loads(tc_data["arguments"]) if tc_data["arguments"] else {}
+                except json.JSONDecodeError:
+                    args = {}
+                tool_calls.append({
+                    "id": tc_data["id"],
+                    "name": tc_data["name"],
+                    "arguments": args
+                })
+
+        return {
+            "content": "".join(content_chunks),
+            "tool_calls": tool_calls,
+            "finish_reason": finish_reason,
+            "model": self.model
+        }
+
+    def chat_stream(self, messages: list[dict], tools: Optional[list[dict]] = None):
+        """
+        流式调用 LLM，生成器模式
+
+        Yields:
+            每个 token 或 tool_call delta
+        """
+        client = self._create_client()
+
+        kwargs = {
+            "model": self.model,
+            "messages": messages,
+            "stream": True
+        }
+        if tools:
+            kwargs["tools"] = tools
+
+        stream = client.chat.completions.create(**kwargs)
+
+        for chunk in stream:
+            yield chunk
 
     def __repr__(self) -> str:
         return f"<LLM model={self.model}>"
