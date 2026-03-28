@@ -1,7 +1,7 @@
 {
   "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"pwd && ls -la cli/\",\"description\":\"Check current directory and cli contents\"}",
-  "error": "Exit code 2\n/home/song/simple-agent/server\nls: cannot access 'cli/': No such file or directory",
-  "timestamp": "2026-03-28T01:26:33.298Z",
-  "retry_count": 4
+  "tool_input_preview": "{\"command\":\"cd cli && python -m pytest tests/test_api_client.py -v --tb=short 2>&1\",\"description\":\"Run CLI tests\"}",
+  "error": "Exit code 1\n/bin/bash: line 1: cd: cli: No such file or directory",
+  "timestamp": "2026-03-28T02:51:07.117Z",
+  "retry_count": 1
 }
