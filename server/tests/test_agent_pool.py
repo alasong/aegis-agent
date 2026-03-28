@@ -407,6 +407,34 @@ class TestIntegration:
 
         agent_pool.release(agent)
 
+    def test_pool_exhaustion_and_recovery(self):
+        """测试池耗尽和恢复"""
+        agent_pool = StatelessAgentPool(min_size=0, max_size=2)
+
+        config = AgentConfig(
+            agent_type="dev",
+            system_prompt="dev",
+        )
+
+        # 获取所有 Agent
+        agent1 = agent_pool.acquire("dev", AgentContext(config))
+        agent2 = agent_pool.acquire("dev", AgentContext(config))
+
+        assert agent_pool.busy_count == 2
+        assert agent_pool.idle_count == 0
+
+        # 释放一个
+        agent_pool.release(agent1)
+        assert agent_pool.busy_count == 1
+        assert agent_pool.idle_count == 1
+
+        # 可以再次获取
+        agent3 = agent_pool.acquire("dev", AgentContext(config))
+        assert agent_pool.busy_count == 2
+
+        agent_pool.release(agent2)
+        agent_pool.release(agent3)
+
 
 class TestConcurrency:
     """并发测试"""
@@ -480,3 +508,149 @@ class TestConcurrency:
         stats = pool.get_stats()
         assert stats["acquired"] == 30
         assert stats["released"] == 30
+
+    def test_pool_acquire_timeout(self):
+        """测试获取超时"""
+        pool = StatelessAgentPool(min_size=0, max_size=1)
+        pool.warm_up(1)
+
+        config = AgentConfig(
+            agent_type="dev",
+            system_prompt="dev",
+        )
+
+        # 获取唯一的 Agent
+        agent1 = pool.acquire("dev", AgentContext(config))
+        assert pool.busy_count == 1
+        assert pool.idle_count == 0
+
+        # 尝试再次获取，应该超时
+        with pytest.raises(TimeoutError, match="获取 Agent 超时"):
+            pool.acquire("dev", AgentContext(config), timeout=0.3)
+
+        pool.release(agent1)
+        assert pool.idle_count == 1
+
+    def test_pool_acquire_waits_for_release(self):
+        """测试等待释放后获取"""
+        import threading
+        import time
+
+        pool = StatelessAgentPool(min_size=0, max_size=1)
+        pool.warm_up(1)
+
+        config = AgentConfig(
+            agent_type="dev",
+            system_prompt="dev",
+        )
+
+        # 获取唯一的 Agent
+        agent1 = pool.acquire("dev", AgentContext(config))
+
+        acquired_agent = []
+        error = []
+
+        def wait_and_acquire():
+            try:
+                # 等待并获取
+                agent = pool.acquire("dev", AgentContext(config), timeout=5)
+                acquired_agent.append(agent)
+                pool.release(agent)
+            except Exception as e:
+                error.append(e)
+
+        # 启动等待线程
+        thread = threading.Thread(target=wait_and_acquire)
+        thread.start()
+
+        # 短暂等待后释放
+        time.sleep(0.2)
+        pool.release(agent1)
+
+        thread.join(timeout=2)
+
+        assert len(error) == 0
+        assert len(acquired_agent) == 1
+
+    def test_pool_release_not_in_busy(self):
+        """测试释放不在 busy 中的 Agent"""
+        pool = StatelessAgentPool(min_size=1, max_size=5)
+
+        # 创建一个不属于池的 Agent
+        external_agent = StatelessAgent()
+
+        # 尝试释放，应该安全忽略
+        pool.release(external_agent)
+
+        # 池状态不变
+        assert pool.busy_count == 0
+        assert pool.idle_count == 0
+
+    def test_pool_release_double(self):
+        """测试重复释放"""
+        pool = StatelessAgentPool(min_size=1, max_size=5)
+        pool.warm_up(1)
+
+        config = AgentConfig(
+            agent_type="dev",
+            system_prompt="dev",
+        )
+
+        agent = pool.acquire("dev", AgentContext(config))
+        pool.release(agent)
+
+        # 重复释放应该安全
+        pool.release(agent)
+
+        assert pool.busy_count == 0
+        assert pool.idle_count == 1
+
+    def test_pool_peak_busy_tracking(self):
+        """测试峰值跟踪"""
+        pool = StatelessAgentPool(min_size=0, max_size=5)
+        pool.warm_up(3)
+
+        config = AgentConfig(
+            agent_type="dev",
+            system_prompt="dev",
+        )
+
+        agents = []
+        for _ in range(3):
+            agents.append(pool.acquire("dev", AgentContext(config)))
+
+        stats = pool.get_stats()
+        assert stats["peak_busy"] == 3
+
+        for agent in agents:
+            pool.release(agent)
+
+        stats = pool.get_stats()
+        assert stats["peak_busy"] == 3  # 峰值保持
+
+    def test_pool_warm_up_respects_max_size(self):
+        """测试预热不超过最大限制"""
+        pool = StatelessAgentPool(min_size=0, max_size=3)
+        pool.warm_up(10)  # 尝试创建 10 个
+
+        # 应该只创建 max_size 个
+        assert pool.total_size == 3
+
+    def test_pool_acquire_creates_when_below_max(self):
+        """测试低于上限时自动创建"""
+        pool = StatelessAgentPool(min_size=0, max_size=5)
+
+        config = AgentConfig(
+            agent_type="dev",
+            system_prompt="dev",
+        )
+
+        # 池为空，应该自动创建
+        agent1 = pool.acquire("dev", AgentContext(config))
+        agent2 = pool.acquire("dev", AgentContext(config))
+
+        assert pool.total_size == 2
+        assert pool.busy_count == 2
+
+        pool.release(agent1)
+        pool.release(agent2)
