@@ -22,7 +22,14 @@ class ContextLevel(Enum):
     USER = "user"           # 用户级别
     SESSION = "session"     # 会话级别
     TASK = "task"           # 任务级别
-    AGENT = "agent"         # Agent 级别
+    AGENT = "agent"         # Agent 级别（横向切换）
+
+
+class MemoryMode(Enum):
+    """记忆模式"""
+    SHARED = "shared"       # 共享 Session 记忆
+    ISOLATED = "isolated"   # 独立记忆
+    HYBRID = "hybrid"       # 混合模式（可读共享，写隔离）
 
 
 class ContextSpace:
@@ -753,3 +760,247 @@ class ContextManager:
                 pass
 
         return session
+
+
+# ============================================================================
+# AgentContext - 横向上下文切换
+# ============================================================================
+
+@dataclass
+class AgentConfig:
+    """
+    Agent 配置
+
+    用于定义 Agent 的身份特征
+    """
+    agent_type: str
+    system_prompt: str
+    tools: List[str] = field(default_factory=list)
+    max_iterations: int = 10
+    llm_config: Optional[Dict[str, Any]] = None
+    memory_mode: MemoryMode = MemoryMode.SHARED
+
+
+class AgentContext(ContextSpace):
+    """
+    Agent 上下文 - 定义 Agent 身份
+
+    横向切换：Agent 基座不动，切换上下文即可改变 Agent 身份
+
+    支持三种记忆模式：
+    - SHARED: 共享 Session 记忆（所有 Agent 看到相同对话历史）
+    - ISOLATED: 独立记忆（每个 Agent 有专属记忆）
+    - HYBRID: 混合模式（可读共享，写隔离）
+    """
+
+    def __init__(
+        self,
+        config: AgentConfig,
+        parent: Optional[ContextSpace] = None
+    ):
+        super().__init__(ContextLevel.AGENT, parent)
+        self._config = config
+        self._data = {
+            "agent_type": config.agent_type,
+            "system_prompt": config.system_prompt,
+            "tools": config.tools,
+            "max_iterations": config.max_iterations,
+            "llm_config": config.llm_config or {},
+            "memory_mode": config.memory_mode.value,
+        }
+        self._isolated_memory: List[Dict[str, Any]] = []
+
+    @property
+    def id(self) -> str:
+        return f"agent:{self._config.agent_type}"
+
+    @property
+    def agent_type(self) -> str:
+        """Agent 类型"""
+        return self._config.agent_type
+
+    @property
+    def memory_mode(self) -> MemoryMode:
+        """记忆模式"""
+        return self._config.memory_mode
+
+    @property
+    def system_prompt(self) -> str:
+        """系统提示词"""
+        return self._config.system_prompt
+
+    @property
+    def tools(self) -> List[str]:
+        """可用工具列表"""
+        return self._config.tools
+
+    def get_memory(self) -> List[Dict[str, Any]]:
+        """
+        获取记忆（根据模式）
+
+        SHARED: 返回 Session 记忆
+        ISOLATED: 返回 Agent 专属记忆
+        HYBRID: 返回共享记忆 + 私有记忆
+        """
+        if self._config.memory_mode == MemoryMode.SHARED:
+            # 共享 Session 记忆
+            if isinstance(self.parent, SessionContext):
+                return self.parent.get_memory()
+            return []
+
+        elif self._config.memory_mode == MemoryMode.ISOLATED:
+            # 独立记忆
+            return self._isolated_memory.copy()
+
+        else:  # HYBRID
+            # 混合：共享记忆 + 私有记忆
+            shared_memory = []
+            if isinstance(self.parent, SessionContext):
+                shared_memory = self.parent.get_memory()
+            return shared_memory + self._isolated_memory
+
+    def add_memory(self, message: Dict[str, Any]):
+        """
+        添加记忆
+
+        SHARED: 写入 Session 记忆
+        ISOLATED/HYBRID: 写入 Agent 专属记忆
+        """
+        if self._config.memory_mode == MemoryMode.SHARED:
+            if isinstance(self.parent, SessionContext):
+                self.parent.add_memory(message)
+        else:
+            # ISOLATED 或 HYBRID 都写入私有记忆
+            self._isolated_memory.append(message)
+
+    def clear_isolated_memory(self):
+        """清空独立记忆"""
+        self._isolated_memory = []
+
+    def get_isolated_memory_count(self) -> int:
+        """获取独立记忆数量"""
+        return len(self._isolated_memory)
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = super().to_dict()
+        data["agent_type"] = self._config.agent_type
+        data["isolated_memory_count"] = len(self._isolated_memory)
+        return data
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "AgentContext":
+        config = AgentConfig(
+            agent_type=data.get("agent_type", "unknown"),
+            system_prompt=data.get("data", {}).get("system_prompt", ""),
+            tools=data.get("data", {}).get("tools", []),
+            max_iterations=data.get("data", {}).get("max_iterations", 10),
+            llm_config=data.get("data", {}).get("llm_config"),
+            memory_mode=MemoryMode(data.get("data", {}).get("memory_mode", "shared")),
+        )
+        context = cls(config)
+        context._data = data.get("data", {})
+        context._metadata = data.get("metadata", {})
+        return context
+
+
+class AgentContextFactory:
+    """
+    Agent 上下文工厂
+
+    管理预定义的 Agent 配置模板
+    """
+
+    # 预定义模板
+    _templates: Dict[str, AgentConfig] = {}
+
+    @classmethod
+    def _init_templates(cls):
+        """初始化默认模板"""
+        if cls._templates:
+            return
+
+        cls._templates = {
+            "developer": AgentConfig(
+                agent_type="developer",
+                system_prompt="你是资深软件工程师，擅长编写高质量代码...",
+                tools=["BashTool", "ReadFileTool", "WriteFileTool", "EditFileTool"],
+                max_iterations=15,
+                memory_mode=MemoryMode.SHARED,
+            ),
+            "tester": AgentConfig(
+                agent_type="tester",
+                system_prompt="你是资深测试工程师，擅长编写和执行测试...",
+                tools=["BashTool", "ReadFileTool"],
+                max_iterations=10,
+                memory_mode=MemoryMode.SHARED,
+            ),
+            "reviewer": AgentConfig(
+                agent_type="reviewer",
+                system_prompt="你是代码审查专家，专注于代码质量、安全性和最佳实践...",
+                tools=["ReadFileTool"],
+                max_iterations=5,
+                memory_mode=MemoryMode.ISOLATED,
+            ),
+            "cli": AgentConfig(
+                agent_type="cli",
+                system_prompt="你是 CLI Agent，能够执行各种命令和任务...",
+                tools=["BashTool", "ReadFileTool", "WriteFileTool", "WebSearchTool", "GetContextTool", "InvokeAgentTool"],
+                max_iterations=15,
+                memory_mode=MemoryMode.SHARED,
+            ),
+            "planner": AgentConfig(
+                agent_type="planner",
+                system_prompt="你是规划专家，擅长分解任务和制定执行计划...",
+                tools=["ReadFileTool", "WebSearchTool"],
+                max_iterations=10,
+                memory_mode=MemoryMode.SHARED,
+            ),
+        }
+
+    @classmethod
+    def create(
+        cls,
+        agent_type: str,
+        parent: Optional[ContextSpace] = None
+    ) -> AgentContext:
+        """
+        创建 Agent 上下文
+
+        Args:
+            agent_type: Agent 类型
+            parent: 父上下文（通常是 SessionContext）
+
+        Returns:
+            AgentContext 实例
+        """
+        cls._init_templates()
+
+        if agent_type not in cls._templates:
+            raise ValueError(f"未知的 Agent 类型: {agent_type}")
+
+        config = cls._templates[agent_type]
+        return AgentContext(config, parent)
+
+    @classmethod
+    def register_template(cls, agent_type: str, config: AgentConfig):
+        """
+        注册自定义模板
+
+        Args:
+            agent_type: Agent 类型
+            config: Agent 配置
+        """
+        cls._init_templates()
+        cls._templates[agent_type] = config
+
+    @classmethod
+    def list_templates(cls) -> List[str]:
+        """列出所有可用模板"""
+        cls._init_templates()
+        return list(cls._templates.keys())
+
+    @classmethod
+    def get_template(cls, agent_type: str) -> Optional[AgentConfig]:
+        """获取模板配置"""
+        cls._init_templates()
+        return cls._templates.get(agent_type)

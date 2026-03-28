@@ -115,6 +115,24 @@ from .processing_path_selector import (
     create_selector_with_config,
 )
 
+# 多上下文空间
+from .context_space import (
+    ContextSpace,
+    ContextLevel,
+    ContextCache,
+    ContextManager,
+    UserContext,
+    SessionContext,
+    TaskContext,
+    AgentContext,
+    AgentConfig,
+    AgentContextFactory,
+    MemoryMode,
+)
+
+# 无状态 Agent
+from .stateless_agent import StatelessAgent, StatelessAgentManager
+
 __all__ = [
     # 核心组件
     "BaseTool",
@@ -189,4 +207,19 @@ __all__ = [
     "disable_flow_trace",
     "print_current_flow",
     "get_flow_trace_summary",
+    # 多上下文空间
+    "ContextSpace",
+    "ContextLevel",
+    "ContextCache",
+    "ContextManager",
+    "UserContext",
+    "SessionContext",
+    "TaskContext",
+    "AgentContext",
+    "AgentConfig",
+    "AgentContextFactory",
+    "MemoryMode",
+    # 无状态 Agent
+    "StatelessAgent",
+    "StatelessAgentManager",
 ]
