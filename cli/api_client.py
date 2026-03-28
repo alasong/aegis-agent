@@ -95,8 +95,8 @@ class ApiClient:
         """获取 HTTP Session"""
         if self._session is None:
             self._session = requests.Session()
-            # 暂不需要 API Key
-            # self._session.headers.update({"X-API-Key": self.api_key})
+            # 禁用代理（直接连接 localhost）
+            self._session.trust_env = False
         return self._session
 
     def _request(
