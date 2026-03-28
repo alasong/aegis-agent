@@ -208,7 +208,8 @@ class SessionOutputManager:
         session_id: Optional[str] = None,
         name: Optional[str] = None,
         task_input: Optional[str] = None,
-        metadata: Optional[Dict[str, Any]] = None
+        metadata: Optional[Dict[str, Any]] = None,
+        inject_context: bool = True
     ) -> Session:
         """
         创建新会话
@@ -219,6 +220,7 @@ class SessionOutputManager:
             name: 友好名称（不指定则自动生成）
             task_input: 任务输入（用于自动命名）
             metadata: 会话元数据
+            inject_context: 是否注入上下文（时间、位置）
 
         Returns:
             创建的会话
@@ -235,6 +237,25 @@ class SessionOutputManager:
             name=name,
             metadata=metadata or {},
         )
+
+        # 注入上下文（时间、位置）
+        if inject_context:
+            try:
+                from simple_agent.tools.context_tool import GetContextTool
+                context_result = GetContextTool().execute()
+                if context_result.success:
+                    # 存储到 session 的 memory 中
+                    if session.memory is None:
+                        session.memory = []
+                    session.memory.insert(0, {
+                        "role": "system",
+                        "content": context_result.output,
+                        "priority": "high"  # 标记为高优先级
+                    })
+                    session.metadata["context"] = context_result.output
+                    logger.info(f"[SessionOutput] 上下文注入: {context_result.output[:50]}...")
+            except Exception as e:
+                logger.warning(f"[SessionOutput] 上下文注入失败: {e}")
 
         self._sessions[session_id] = session
         self._current_session = session_id

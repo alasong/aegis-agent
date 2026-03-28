@@ -153,7 +153,8 @@ class Agent:
         debug: bool = False,
         output_dir: Optional[str] = None,
         enable_self_healing: bool = True,
-        enable_sandbox: bool = True
+        enable_sandbox: bool = True,
+        auto_inject_context: bool = False
     ) -> str:
         """
         主循环 - 带智能错误恢复和自愈能力，支持沙箱执行环境
@@ -165,6 +166,7 @@ class Agent:
             output_dir: 输出目录（用于工具执行时保存文件）
             enable_self_healing: 是否启用自愈能力
             enable_sandbox: 是否启用沙箱模式
+            auto_inject_context: 是否自动注入上下文（时间、位置）
 
         Returns:
             执行结果
@@ -178,6 +180,19 @@ class Agent:
             debug_record = tracker.start_agent_execution(
                 self.name, self.version, self.instance_id, user_input
             )
+
+        # 自动注入上下文（时间、位置）
+        if auto_inject_context and not self.memory.has_context():
+            try:
+                from simple_agent.tools.context_tool import GetContextTool
+                context_result = GetContextTool().execute()
+                if context_result.success:
+                    self.memory.add_context(context_result.output)
+                    if verbose:
+                        print(f"[上下文注入] {context_result.output}")
+            except Exception as e:
+                if verbose:
+                    print(f"[上下文注入失败] {e}")
 
         # 设置全局 verbose 状态和 output_dir
         try:

@@ -5,6 +5,7 @@ API Routes - API 路由定义
 """
 
 import asyncio
+import os
 import threading
 import uuid
 import json
@@ -243,9 +244,19 @@ async def stream_agent(
             session_manager = get_session_output_manager()
             current_session = session_manager.get_current_session()
 
-            if current_session and current_session.memory:
-                if hasattr(agent, "memory") and hasattr(agent.memory, "messages"):
-                    agent.memory.messages = current_session.memory.copy()
+            # 注入 Session 上下文到 Agent
+            if current_session:
+                # 从 session metadata 获取上下文
+                context = current_session.metadata.get("context", "")
+                if context and hasattr(agent, "memory"):
+                    agent.memory.add_context(context)
+                    print(f"[SSE] 上下文注入: {context[:50]}...")
+
+                # 恢复 session 记忆（如果有的话）
+                if current_session.memory and hasattr(agent, "memory"):
+                    # 跳过第一条（上下文已注入），恢复对话历史
+                    for msg in current_session.memory[1:]:
+                        agent.memory.messages.append(msg)
 
             # 执行
             print(f"[SSE] 执行任务: {input_text[:50]}...")
@@ -470,6 +481,62 @@ async def cancel_task(
     task["completed_at"] = datetime.now()
 
     return {"message": "任务已取消"}
+
+
+@router.get(
+    "/task/{task_id}/files",
+    tags=["Tasks"]
+)
+async def get_task_files(
+    task_id: str,
+    task: Dict = Depends(get_task)
+):
+    """获取任务生成的文件列表"""
+    files = task.get("files", [])
+    return {"task_id": task_id, "files": files, "count": len(files)}
+
+
+@router.get(
+    "/task/{task_id}/file/{file_index}",
+    tags=["Tasks"]
+)
+async def download_task_file(
+    task_id: str,
+    file_index: int,
+    task: Dict = Depends(get_task)
+):
+    """下载任务生成的文件"""
+    files = task.get("files", [])
+
+    if file_index < 0 or file_index >= len(files):
+        raise HTTPException(
+            status_code=404,
+            detail=f"文件索引无效：{file_index}，可用范围 0-{len(files)-1}"
+        )
+
+    file_path = files[file_index]
+
+    if not os.path.exists(file_path):
+        raise HTTPException(
+            status_code=404,
+            detail=f"文件不存在：{file_path}"
+        )
+
+    # 读取文件内容
+    try:
+        with open(file_path, 'r', encoding='utf-8') as f:
+            content = f.read()
+        return {
+            "task_id": task_id,
+            "file_index": file_index,
+            "file_path": file_path,
+            "content": content
+        }
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"读取文件失败：{str(e)}"
+        )
 
 
 # ============================================================================

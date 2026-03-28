@@ -75,7 +75,7 @@ class ApiClient:
     def __init__(
         self,
         base_url: str = "http://localhost:8000",
-        timeout: float = 30.0,
+        timeout: Optional[float] = None,  # None = 无超时，适合长时间任务
         retry_config: Optional[RetryConfig] = None,
     ):
         """
@@ -83,7 +83,7 @@ class ApiClient:
 
         Args:
             base_url: Server 地址
-            timeout: 请求超时时间（秒）
+            timeout: 请求超时时间（秒），None 表示不限制（适合 coding/研究等长任务）
             retry_config: 重试配置（可选）
         """
         self.base_url = base_url.rstrip("/")
@@ -544,6 +544,84 @@ class ApiClient:
     def get_metrics(self) -> Dict[str, Any]:
         """获取系统指标"""
         return self._request("GET", "/api/v1/metrics")
+
+    # ========================================================================
+    # 文件下载
+    # ========================================================================
+
+    def get_task_files(self, task_id: str) -> Dict[str, Any]:
+        """
+        获取任务生成的文件列表
+
+        Args:
+            task_id: 任务 ID
+
+        Returns:
+            {"task_id": "...", "files": [...], "count": N}
+        """
+        return self._request("GET", f"/api/v1/task/{task_id}/files")
+
+    def download_task_file(
+        self,
+        task_id: str,
+        file_index: int,
+        save_to: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        下载任务生成的文件
+
+        Args:
+            task_id: 任务 ID
+            file_index: 文件索引（0-based）
+            save_to: 本地保存路径（可选，默认不保存）
+
+        Returns:
+            {"task_id": "...", "file_index": N, "file_path": "...", "content": "..."}
+        """
+        result = self._request("GET", f"/api/v1/task/{task_id}/file/{file_index}")
+
+        if save_to and result.get("content"):
+            with open(save_to, 'w', encoding='utf-8') as f:
+                f.write(result["content"])
+            result["saved_to"] = save_to
+
+        return result
+
+    def download_all_files(
+        self,
+        task_id: str,
+        output_dir: str
+    ) -> List[Dict[str, Any]]:
+        """
+        下载任务的所有文件到指定目录
+
+        Args:
+            task_id: 任务 ID
+            output_dir: 输出目录
+
+        Returns:
+            下载结果列表
+        """
+        import os
+
+        files_info = self.get_task_files(task_id)
+        files = files_info.get("files", [])
+
+        if not files:
+            return []
+
+        os.makedirs(output_dir, exist_ok=True)
+        results = []
+
+        for i, file_path in enumerate(files):
+            # 从原路径提取文件名
+            filename = os.path.basename(file_path)
+            save_path = os.path.join(output_dir, filename)
+
+            result = self.download_task_file(task_id, i, save_to=save_path)
+            results.append(result)
+
+        return results
 
     # ========================================================================
     # 清理
