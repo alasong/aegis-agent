@@ -87,3 +87,7 @@ class Memory:
     def has_context(self) -> bool:
         """检查是否有上下文注入"""
         return len(self._pinned_messages) > 0
+
+    def clear_context(self):
+        """清理上下文消息（用于更新实时时间等）"""
+        self._pinned_messages.clear()

@@ -181,10 +181,13 @@ class Agent:
                 self.name, self.version, self.instance_id, user_input
             )
 
-        # 自动注入上下文（时间、位置）
-        if auto_inject_context and not self.memory.has_context():
+        # 自动注入上下文（时间、位置）- 每次请求都更新，确保时间是实时的
+        if auto_inject_context:
             try:
                 from simple_agent.tools.context_tool import GetContextTool
+                # 清理旧的上下文
+                self.memory.clear_context()
+                # 注入新的上下文（实时时间、位置）
                 context_result = GetContextTool().execute()
                 if context_result.success:
                     self.memory.add_context(context_result.output)
