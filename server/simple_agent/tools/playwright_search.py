@@ -166,21 +166,22 @@ class RequestsSearch:
 
         Args:
             query: 搜索查询
-            engine: 搜索引擎 (google, bing, baidu, auto)
+            engine: 搜索引擎 (bing, baidu, auto)
             max_results: 最大结果数
 
         Returns:
             搜索结果列表
         """
         if engine == "google":
-            return self.search_google(query, max_results)
+            # Google 不可用，自动切换到 Bing
+            return self.search_bing(query, max_results)
         elif engine == "bing":
             return self.search_bing(query, max_results)
         elif engine == "baidu":
             return self.search_baidu(query, max_results)
         else:
-            # auto模式：依次尝试多个引擎
-            for eng in ["google", "bing", "baidu"]:
+            # auto模式：依次尝试 Bing 和 Baidu（Google 国内不可用）
+            for eng in ["bing", "baidu"]:
                 try:
                     results = getattr(self, f"search_{eng}")(query, max_results)
                     if results:
@@ -218,11 +219,6 @@ def playwright_search(
 
 
 # 便捷函数
-def search_google(query: str, max_results: int = 5) -> List[Dict[str, Any]]:
-    """Google搜索（便捷接口）"""
-    return playwright_search(query, "google", max_results)
-
-
 def search_bing(query: str, max_results: int = 5) -> List[Dict[str, Any]]:
     """Bing搜索（便捷接口）"""
     return playwright_search(query, "bing", max_results)
