@@ -3,8 +3,8 @@
 """
 
 from abc import ABC, abstractmethod
-from typing import Optional
-from dataclasses import dataclass
+from typing import Optional, Dict, Any
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -13,6 +13,7 @@ class ToolResult:
     success: bool
     output: str
     error: Optional[str] = None
+    metadata: Optional[Dict[str, Any]] = field(default_factory=dict)
 
 
 class BaseTool(ABC):

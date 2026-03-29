@@ -646,11 +646,12 @@ def fetch_webpage_content(url: str, max_length: int = 3000) -> str:
         
         # 清理多余空行
         text = re.sub(r'\n{3,}', '\n\n', text)
-        
-        # 限制长度
+
+        # 限制长度（预留后缀空间）
+        suffix = "\n\n...(内容过长，已截断)"
         if len(text) > max_length:
-            text = text[:max_length] + "\n\n...(内容过长，已截断)"
-        
+            text = text[:max_length - len(suffix)] + suffix
+
         return text if text else "未能提取到网页内容"
         
     except requests.RequestException as e:

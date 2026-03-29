@@ -9,23 +9,19 @@ from simple_agent.tools.web_search import WebSearch, fetch_webpage_content
 
 
 def test_web_search_with_content():
-    """测试带内容抓取的搜索"""
+    """测试带内容抓取的搜索（Kimi模式返回总结）"""
     print("测试 1: 天气查询（带内容抓取）")
-    
+
     results = WebSearch("北京天气", fetch_content=True, content_max_length=2000)
-    
+
     assert len(results.search_results) > 0, "应该返回搜索结果"
     print(f"✓ 返回 {len(results.search_results)} 条搜索结果")
-    
-    # 检查第一个结果是否包含网页内容
+
+    # Kimi模式返回的是总结，检查是否包含天气相关信息
     first_result = results.search_results[0]
-    assert "[网页内容]" in first_result.snippet, "第一个结果应该包含抓取的网页内容"
-    print("✓ 第一个结果包含网页内容")
-    
-    # 检查是否包含天气相关信息
     assert any(kw in first_result.snippet for kw in ["气温", "温度", "天气", "晴", "阴"]), \
-        "网页内容应该包含天气相关信息"
-    print("✓ 网页内容包含天气信息")
+        "搜索结果应该包含天气相关信息"
+    print("✓ 搜索结果包含天气信息")
     print()
 
 
