@@ -140,6 +140,9 @@ class WebSearchTool(BaseTool):
                 - aggregate: 多源聚合模式，交叉验证（推荐用于重要查询）
             aggregate_sources: 是否聚合多个搜索源（默认 True）
         """
+        # 简化查询词：移除冗余修饰词，提高搜索精准度
+        query = self._simplify_query(query)
+
         fetch_time = datetime.now().strftime("%Y-%m-%d %H:%M")
 
         # aggregate模式：多源聚合搜索
@@ -206,6 +209,42 @@ class WebSearchTool(BaseTool):
                 output=f"{error_msg}\n\n{suggestion}\n\n错误详情：{type(e).__name__}",
                 error=f"网络搜索失败：{type(e).__name__}"
             )
+
+    def _simplify_query(self, query: str) -> str:
+        """
+        简化查询词，移除冗余修饰词，提高搜索精准度
+
+        问题：LLM规划的查询词过于复杂，如"北京天气预报 今日 实时"
+        解决：提取核心关键词，如"北京天气"
+        """
+        import re
+
+        # 移除祈使句前缀（帮我、请等开头的）
+        simplified = re.sub(r'^(帮我|请)(搜索|查|找|了解一下)?', '', query)
+        simplified = re.sub(r'^搜索', '', simplified)
+
+        # 移除时间修饰词
+        time_words = ["今日", "实时", "最新", "当前", "现在"]
+        for word in time_words:
+            simplified = simplified.replace(word, "")
+
+        # 移除动作词
+        action_words = ["查询", "搜索", "了解一下", "相关信息", "具体", "详细", "完整"]
+        for word in action_words:
+            simplified = simplified.replace(word, "")
+
+        # 移除开头和结尾的助词
+        simplified = re.sub(r'^的|^了', '', simplified)
+        simplified = re.sub(r'的$|了$', '', simplified)
+
+        # 移除多余空格
+        simplified = re.sub(r'\s+', ' ', simplified).strip()
+
+        # 如果简化后太短，保留原查询
+        if len(simplified) < 2:
+            return query
+
+        return simplified
 
     def _raw_search(
         self,
