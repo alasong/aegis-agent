@@ -173,13 +173,19 @@ class WebSearchTool(BaseTool):
                 first_result = results.search_results[0]
                 url = first_result.url if hasattr(first_result, 'url') else first_result.get('url', '')
 
-                # 如果没有 URL，说明是 Kimi 总结，添加警告并尝试原始搜索
+                # 如果没有 URL，说明是 Kimi 总结，尝试原始搜索
                 if not url and mode == "auto":
                     raw_result = self._raw_search(query, allowed_domains, blocked_domains, max_results, fetch_time)
                     if raw_result.success:
                         warning = "\n\n> ⚠️ **提示**: 已使用原始搜索模式获取来源URL，避免信息丢失。\n"
                         raw_result.output = raw_result.output + warning
                         return raw_result
+                    else:
+                        # raw搜索失败，使用Kimi结果但添加警告
+                        formatted = self._format_results(results, query, max_results, fetch_time)
+                        warning = "\n\n> ⚠️ **重要提示**: 当前使用Kimi总结模式，结果可能非实时数据且无来源URL。建议稍后重试或使用其他搜索方式验证。\n"
+                        formatted.output = formatted.output + warning
+                        return formatted
 
             # 结构化搜索结果
             return self._format_results(results, query, max_results, fetch_time)
