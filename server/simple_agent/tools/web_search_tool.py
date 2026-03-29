@@ -213,51 +213,52 @@ class WebSearchTool(BaseTool):
         allowed_domains: Optional[list],
         blocked_domains: Optional[list],
         max_results: int,
-        fetch_time: str
+        fetch_time: str,
+        fetch_content: bool = True  # 默认抓取网页内容
     ) -> ToolResult:
-        """使用原始搜索引擎（DuckDuckGo），保留完整来源URL；失败时回退到Playwright浏览器搜索"""
-        # 先尝试DuckDuckGo
+        """使用浏览器搜索，保留完整来源URL，并抓取网页内容"""
         try:
-            from simple_agent.tools.web_search import _duckduckgo_search
+            from simple_agent.tools.playwright_search import playwright_search
 
-            results = _duckduckgo_search(
-                query,
-                allowed_domains=allowed_domains,
-                blocked_domains=blocked_domains,
-                num_results=max_results
+            pw_results = playwright_search(query, engine="auto", max_results=max_results)
+
+            if pw_results:
+                # 转换为SearchResult格式
+                class PWResult:
+                    def __init__(self, d):
+                        self.title = d.get('title', '')
+                        self.url = d.get('url', '')
+                        self.snippet = d.get('snippet', '')
+
+                class PWResults:
+                    def __init__(self, items):
+                        self.search_results = [PWResult(item) for item in items]
+
+                results = PWResults(pw_results)
+
+                # 抓取第一个结果的网页内容
+                if fetch_content and results.search_results:
+                    first_url = results.search_results[0].url
+                    if first_url:
+                        try:
+                            from simple_agent.tools.web_search import fetch_webpage_content
+                            content = fetch_webpage_content(first_url, max_length=3000)
+                            if content and len(content) > 100:
+                                # 添加到摘要中
+                                results.search_results[0].snippet = f"[网页内容]\n{content}\n\n---\n原摘要: {results.search_results[0].snippet}"
+                        except Exception as e:
+                            pass  # 抓取失败不影响主流程
+
+                return self._format_results(results, query, max_results, fetch_time)
+            else:
+                raise Exception("浏览器搜索无结果")
+
+        except Exception as e:
+            return ToolResult(
+                success=False,
+                output=f"搜索失败: {e}",
+                error=f"搜索失败: {type(e).__name__}"
             )
-
-            return self._format_results(results, query, max_results, fetch_time)
-
-        except Exception as ddg_error:
-            # DuckDuckGo失败，尝试Playwright浏览器搜索
-            try:
-                from simple_agent.tools.playwright_search import playwright_search
-
-                pw_results = playwright_search(query, engine="auto", max_results=max_results)
-
-                if pw_results:
-                    # 转换为SearchResult格式
-                    class PWResult:
-                        def __init__(self, d):
-                            self.title = d.get('title', '')
-                            self.url = d.get('url', '')
-                            self.snippet = d.get('snippet', '')
-
-                    class PWResults:
-                        def __init__(self, items):
-                            self.search_results = [PWResult(item) for item in items]
-
-                    return self._format_results(PWResults(pw_results), query, max_results, fetch_time)
-                else:
-                    raise Exception("Playwright搜索无结果")
-
-            except Exception as pw_error:
-                return ToolResult(
-                    success=False,
-                    output=f"原始搜索失败: DuckDuckGo ({ddg_error}), Playwright ({pw_error})",
-                    error=f"搜索失败: {type(ddg_error).__name__}"
-                )
 
         except Exception as e:
             return ToolResult(
