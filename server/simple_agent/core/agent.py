@@ -146,8 +146,10 @@ class Agent:
 
     async def _call_llm_async(self, *args, **kwargs):
         """异步调用 LLM 并计数"""
+        import asyncio
         self._llm_call_count += 1
-        return await self.llm.chat(*args, **kwargs)
+        # llm.chat 是同步方法，使用 to_thread 在线程池中执行
+        return await asyncio.to_thread(self.llm.chat, *args, **kwargs)
 
     def __repr__(self) -> str:
         return f"<Agent {self.name} v{self.version}>"
@@ -283,31 +285,28 @@ class Agent:
         strategy = EfficientPlanStrategy()
 
         try:
-            # 尝试异步执行
-            loop = asyncio.get_event_loop()
-            if loop.is_running():
-                # 如果事件循环已在运行，创建任务
+            # 检查是否在已有事件循环中运行
+            try:
+                loop = asyncio.get_running_loop()
+                # 已有事件循环，使用 run_until_complete 在线程池中执行
                 import concurrent.futures
                 with concurrent.futures.ThreadPoolExecutor() as executor:
                     future = executor.submit(
-                        asyncio.run,
-                        strategy.execute(self, user_input, verbose=verbose)
+                        self._run_efficient_sync, user_input, verbose, debug
                     )
-                    result = future.result(timeout=300)
-            else:
-                # 直接运行
-                result = loop.run_until_complete(
-                    strategy.execute(self, user_input, verbose=verbose)
-                )
+                    return future.result(timeout=300)
+            except RuntimeError:
+                # 没有运行中的事件循环，直接使用 asyncio.run()
+                result = asyncio.run(strategy.execute(self, user_input, verbose=verbose))
 
-            # 添加到记忆
-            self.memory.add_user(user_input)
-            self.memory.add_assistant(result.output)
+                # 添加到记忆
+                self.memory.add_user(user_input)
+                self.memory.add_assistant(result.output)
 
-            if debug:
-                print(f"[高效模式] 完成: {result.tool_calls} 工具调用, {result.iterations} 次迭代")
+                if debug:
+                    print(f"[高效模式] 完成: {result.tool_calls} 工具调用, {result.iterations} 次迭代")
 
-            return result.output
+                return result.output
 
         except Exception as e:
             # 高效模式失败，回退到原流程
@@ -315,6 +314,23 @@ class Agent:
                 print(f"[高效模式] 失败: {e}，回退到完整执行流程")
 
             return self._run_original(user_input, verbose=verbose, debug=debug)
+
+    def _run_efficient_sync(self, user_input: str, verbose: bool, debug: bool) -> str:
+        """在独立线程中运行高效模式"""
+        import asyncio
+        from .efficient_strategy import EfficientPlanStrategy
+
+        strategy = EfficientPlanStrategy()
+        result = asyncio.run(strategy.execute(self, user_input, verbose=verbose))
+
+        # 添加到记忆
+        self.memory.add_user(user_input)
+        self.memory.add_assistant(result.output)
+
+        if debug:
+            print(f"[高效模式] 完成: {result.tool_calls} 工具调用, {result.iterations} 次迭代")
+
+        return result.output
 
     def _run_original(
         self,
