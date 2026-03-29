@@ -83,12 +83,12 @@ class WebSearchTool(BaseTool):
             "properties": {
                 "query": {
                     "type": "string",
-                    "description": "搜索查询词"
+                    "description": "搜索关键词（保持简洁！只保留核心词，不要添加'数据''情况''详细信息'等修饰词）。✅ 正确示例：'北京天气' '苹果股价' '最新新闻'。❌ 错误示例：'北京天气情况数据' '帮我搜索苹果公司的股票价格'"
                 },
                 "mode": {
                     "type": "string",
                     "enum": ["kimi", "raw", "aggregate", "auto"],
-                    "description": "搜索模式：kimi(快速总结)|raw(原始搜索，保留来源)|aggregate(多源聚合，交叉验证)"
+                    "description": "搜索模式选择：①raw（推荐）- 原始搜索，返回真实来源URL，适合事实查询/天气/新闻/股价等需要来源验证的场景。②aggregate - 多源聚合，交叉验证，适合重要查询。③kimi - 快速总结但无来源URL，仅适合简单问答。④auto - 自动选择。"
                 },
                 "allowed_domains": {
                     "type": "array",

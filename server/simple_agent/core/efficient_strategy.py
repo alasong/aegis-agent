@@ -222,7 +222,6 @@ class EfficientPlanStrategy(ExecutionStrategy):
 2. **实时数据必须查工具**：天气/新闻/股价/趋势/动态/最新发展/行业分析/技术趋势/市场动态等实时信息，必须调用 WebSearchTool
 3. **位置相关查询**：涉及"本地/附近/这里"等，必须调用 GetContextTool 获取位置
 4. **专业分析必须查工具**：技术趋势、行业报告、市场分析、竞争格局等需要最新数据支持，禁止凭记忆回答
-5. **搜索查询保持简洁**：WebSearchTool 的 query 参数必须简洁，只保留核心关键词，禁止添加"数据""情况""详细信息"等修饰词。示例：用户问"北京天气"，query 应为"北京天气"而非"北京天气情况数据"
 
 输出 JSON 格式（不要有其他内容）：
 {{
@@ -336,7 +335,7 @@ class EfficientPlanStrategy(ExecutionStrategy):
 
     def _format_tools(self, registry) -> str:
         """
-        格式化工具列表
+        格式化工具列表（包含参数说明）
 
         Args:
             registry: 工具注册表
@@ -353,6 +352,16 @@ class EfficientPlanStrategy(ExecutionStrategy):
             name = tool.__class__.__name__
             desc = getattr(tool, 'description', '无描述')
             lines.append(f"- {name}: {desc}")
+
+            # 添加参数说明（关键参数带描述）
+            params = getattr(tool, 'parameters', {})
+            if params and 'properties' in params:
+                for param_name, param_info in params['properties'].items():
+                    param_desc = param_info.get('description', '')
+                    if param_desc:
+                        # 截断过长的描述，保留关键信息
+                        short_desc = param_desc[:200] if len(param_desc) > 200 else param_desc
+                        lines.append(f"  - {param_name}: {short_desc}")
 
         return "\n".join(lines)
 
