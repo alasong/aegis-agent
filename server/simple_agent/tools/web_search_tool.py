@@ -215,7 +215,8 @@ class WebSearchTool(BaseTool):
         max_results: int,
         fetch_time: str
     ) -> ToolResult:
-        """使用原始搜索引擎（DuckDuckGo），保留完整来源URL"""
+        """使用原始搜索引擎（DuckDuckGo），保留完整来源URL；失败时回退到Playwright浏览器搜索"""
+        # 先尝试DuckDuckGo
         try:
             from simple_agent.tools.web_search import _duckduckgo_search
 
@@ -227,6 +228,36 @@ class WebSearchTool(BaseTool):
             )
 
             return self._format_results(results, query, max_results, fetch_time)
+
+        except Exception as ddg_error:
+            # DuckDuckGo失败，尝试Playwright浏览器搜索
+            try:
+                from simple_agent.tools.playwright_search import playwright_search
+
+                pw_results = playwright_search(query, engine="auto", max_results=max_results)
+
+                if pw_results:
+                    # 转换为SearchResult格式
+                    class PWResult:
+                        def __init__(self, d):
+                            self.title = d.get('title', '')
+                            self.url = d.get('url', '')
+                            self.snippet = d.get('snippet', '')
+
+                    class PWResults:
+                        def __init__(self, items):
+                            self.search_results = [PWResult(item) for item in items]
+
+                    return self._format_results(PWResults(pw_results), query, max_results, fetch_time)
+                else:
+                    raise Exception("Playwright搜索无结果")
+
+            except Exception as pw_error:
+                return ToolResult(
+                    success=False,
+                    output=f"原始搜索失败: DuckDuckGo ({ddg_error}), Playwright ({pw_error})",
+                    error=f"搜索失败: {type(ddg_error).__name__}"
+                )
 
         except Exception as e:
             return ToolResult(
