@@ -4,6 +4,7 @@ Quality Assurance Layer - 质量保障层
 包含:
 - 质量检查器 (QualityChecker)
 - 反馈评估器 (FeedbackEvaluator)
+- 代码质量门禁 (CodeQualityGate)
 """
 
 from simple_agent.swarm.quality.checker import (
@@ -20,6 +21,13 @@ from simple_agent.swarm.quality.evaluator import (
     create_evaluator,
 )
 
+from simple_agent.swarm.quality.code_quality_gate import (
+    CodeQualityGate,
+    TaskType,
+    check_code,
+    quick_check,
+)
+
 __all__ = [
     # Quality Checker
     "QualityChecker",
@@ -31,4 +39,9 @@ __all__ = [
     "FeedbackQuality",
     "FeedbackAnalysis",
     "create_evaluator",
+    # Code Quality Gate
+    "CodeQualityGate",
+    "TaskType",
+    "check_code",
+    "quick_check",
 ]
