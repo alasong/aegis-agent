@@ -75,6 +75,11 @@ class EfficientPlanStrategy(ExecutionStrategy):
         self._fact_checker = FactChecker()
         self._code_quality_gate = CodeQualityGate()
 
+        # Self-Reflection 组件
+        from .result_quality_evaluator import evaluator, retry_strategy
+        self._quality_evaluator = evaluator
+        self._retry_strategy = retry_strategy
+
         # "优秀员工"基因组件
         self._trend_engine = TrendInsightEngine()
         self._surprise_engine = SurpriseEngine()
@@ -145,6 +150,9 @@ class EfficientPlanStrategy(ExecutionStrategy):
         if verbose:
             success_count = sum(1 for _, r in tool_results if r.success)
             print(f"[EfficientPlan] 工具执行完成: {success_count}/{len(tool_results)} 成功")
+
+        # Step 2.5: Self-Reflection - 评估结果质量，低质量则重试
+        tool_results = await self._self_reflect(agent, task, tool_results, plan.tool_calls, verbose)
 
         # Step 3: 综合（1 次 LLM）
         if verbose:
@@ -364,6 +372,92 @@ class EfficientPlanStrategy(ExecutionStrategy):
                         lines.append(f"  - {param_name}: {short_desc}")
 
         return "\n".join(lines)
+
+    async def _self_reflect(
+        self,
+        agent,
+        task: str,
+        tool_results: list,
+        tool_calls: list,
+        verbose: bool = False
+    ) -> list:
+        """
+        Self-Reflection: 评估结果质量，低质量则重试
+
+        这是通用的自适应机制，不针对特定问题硬编码规则。
+
+        Args:
+            agent: Agent 实例
+            task: 原始任务
+            tool_results: 工具执行结果
+            tool_calls: 工具调用列表
+            verbose: 是否打印详情
+
+        Returns:
+            list: 可能调整后的工具结果
+        """
+        # 评估每个工具结果的质量
+        retry_needed = []
+
+        for i, (tc, result) in enumerate(tool_results):
+            tool_name = tc.get("name", "")
+
+            # 使用通用评估器
+            quality = self._quality_evaluator.evaluate(
+                tool_name=tool_name,
+                result=result,
+                original_query=task
+            )
+
+            if verbose and quality.needs_retry:
+                print(f"[Self-Reflection] {tool_name} 质量低: {quality.score:.2f}")
+                print(f"  问题: {', '.join(quality.issues())}")
+
+            # 如果需要重试，记录
+            if quality.needs_retry:
+                retry_needed.append((i, tc, result, quality))
+
+        # 如果有需要重试的工具
+        if retry_needed:
+            if verbose:
+                print(f"[Self-Reflection] 检测到 {len(retry_needed)} 个工具需要重试")
+
+            # 生成调整后的参数
+            new_tool_calls = []
+            for i, tc, old_result, quality in retry_needed:
+                tool_name = tc.get("name", "")
+                original_args = tc.get("arguments", {})
+
+                # 使用通用重试策略
+                adjusted = self._retry_strategy.suggest_adjustment(
+                    tool_name=tool_name,
+                    original_args=original_args,
+                    quality=quality,
+                    original_query=task
+                )
+
+                if adjusted:
+                    new_tool_calls.append({
+                        "name": tool_name,
+                        "arguments": adjusted,
+                        "id": tc.get("id", f"retry_{i}")
+                    })
+
+            # 执行重试
+            if new_tool_calls:
+                if verbose:
+                    print(f"[Self-Reflection] 重试 {len(new_tool_calls)} 个工具...")
+
+                new_results = agent._execute_tools_parallel(new_tool_calls)
+
+                # 合并结果：用新结果替换旧的
+                for (i, tc, old_result, quality), (new_tc, new_result) in zip(retry_needed, new_results):
+                    if new_result.success:
+                        tool_results[i] = (tc, new_result)
+                        if verbose:
+                            print(f"[Self-Reflection] 重试成功: {tc.get('name')}")
+
+        return tool_results
 
     def _format_results(self, results: list) -> str:
         """
