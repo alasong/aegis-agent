@@ -461,6 +461,18 @@ class Memory:
         """清理上下文消息"""
         self._pinned_messages.clear()
 
+    # ==================== 向后兼容属性 ====================
+
+    @property
+    def messages(self) -> List[Dict]:
+        """向后兼容：working_memory 的别名"""
+        return self.working_memory
+
+    @messages.setter
+    def messages(self, value: List[Dict]):
+        """向后兼容：设置 working_memory"""
+        self.working_memory = value
+
 
 # ==================== 向后兼容别名 ====================
 
