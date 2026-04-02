@@ -1120,12 +1120,12 @@ class EfficientPlanStrategy(ExecutionStrategy):
 3. 是否需要多个专业Agent协作？
 
 输出 JSON 格式：
-{
+{{
   "can_handle": true/false,
   "complexity_score": 0.0-1.0,
   "reason": "判断理由",
   "suggested_agent": "如果需要路由，建议的专业Agent（可选）"
-}
+}}
 
 判断标准：
 - can_handle=true：我有工具且任务复杂度适中
@@ -1186,7 +1186,7 @@ class EfficientPlanStrategy(ExecutionStrategy):
 - chat：日常对话（问候、闲聊）
 
 输出 JSON：
-{"intent": "类型"}
+{{"intent": "类型"}}
 
 只输出意图类型，不要解释。
 """
