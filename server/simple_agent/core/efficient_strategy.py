@@ -267,7 +267,9 @@ class EfficientPlanStrategy(ExecutionStrategy):
 4. 只输出 JSON，不要有其他内容"""
 
         try:
-            response = await agent._call_llm_async([{"role": "user", "content": plan_prompt}])
+            # 包含对话历史，确保上下文连续
+            messages = agent.memory.get_messages() + [{"role": "user", "content": plan_prompt}]
+            response = await agent._call_llm_async(messages)
             content = response.get("content", "{}")
             return self._parse_plan(content)
         except Exception as e:
@@ -354,7 +356,9 @@ class EfficientPlanStrategy(ExecutionStrategy):
 **验证建议**: 用户如何自行验证"""
 
         try:
-            response = await agent._call_llm_async([{"role": "user", "content": synthesize_prompt}])
+            # 包含对话历史，确保上下文连续
+            messages = agent.memory.get_messages() + [{"role": "user", "content": synthesize_prompt}]
+            response = await agent._call_llm_async(messages)
             return response.get("content", "执行完成，但无法生成综合回复。")
         except Exception as e:
             # 综合失败，返回原始结果
