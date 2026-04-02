@@ -100,8 +100,28 @@ class EfficientPlanStrategy(ExecutionStrategy):
         Returns:
             ExecutionResult: 执行结果
         """
-        # Step 0: 意图分类（优化路由）
-        intent = self._classify_intent(task)
+        # Step 0: Self-Reflection 路由决策（动态能力评估）
+        should_delegate = await self._should_delegate_task(agent, task)
+        if verbose:
+            print(f"[EfficientPlan] Self-Reflection路由: delegate={should_delegate}")
+
+        if should_delegate:
+            # 任务超出当前Agent能力范围，路由给专业Agent
+            if verbose:
+                print("[EfficientPlan] 任务复杂度高，建议路由")
+            # 标记需要路由，但不强制执行（让Agent自己决定）
+            # 返回一个特殊结果，提示需要路由
+            return ExecutionResult(
+                success=True,
+                output=f"[路由建议] 此任务建议交由专业Agent处理。如需继续，请明确说明。",
+                confidence=0.5,
+                tool_calls=0,
+                iterations=1,
+                metadata={"should_delegate": True, "reason": "复杂度超出入口Agent能力"}
+            )
+
+        # Step 1: 意图分类（Self-Reflection替代硬编码）
+        intent = await self._classify_intent_by_reflection(agent, task)
         if verbose:
             print(f"[EfficientPlan] 意图分类: {intent}")
 
@@ -1099,3 +1119,125 @@ class EfficientPlanStrategy(ExecutionStrategy):
             suggestions.append("如有疑问，可提出更具体的问题深入探讨")
 
         return suggestions[:3]
+
+    async def _should_delegate_task(self, agent, task: str) -> bool:
+        """
+        Self-Reflection 路由决策：动态判断是否需要分解任务
+
+        使用 LLM 自我评估能力边界，而非硬编码规则
+
+        Args:
+            agent: Agent 实例
+            task: 任务描述
+
+        Returns:
+            bool: 是否应该路由给专业Agent
+        """
+        # 获取可用工具
+        available_tools = [t.__class__.__name__ for t in agent.tool_registry.get_all_tools()]
+
+        # Self-Reflection prompt: 让LLM自我判断能力边界
+        reflection_prompt = f"""任务：{task}
+
+我的可用工具：{', '.join(available_tools)}
+
+请自我评估：
+1. 我是否有合适的工具处理这个任务？
+2. 任务的复杂度是否在我的能力范围内？
+3. 是否需要多个专业Agent协作？
+
+输出 JSON 格式：
+{
+  "can_handle": true/false,
+  "complexity_score": 0.0-1.0,
+  "reason": "判断理由",
+  "suggested_agent": "如果需要路由，建议的专业Agent（可选）"
+}
+
+判断标准：
+- can_handle=true：我有工具且任务复杂度适中
+- can_handle=false：任务超出能力范围（如大型项目开发、深度专业分析）
+"""
+
+        try:
+            response = await agent._call_llm_async([{"role": "user", "content": reflection_prompt}])
+            content = response.get("content", "{}")
+
+            # 解析Self-Reflection结果
+            import json
+            try:
+                # 提取JSON
+                start = content.find("{")
+                end = content.rfind("}") + 1
+                if start >= 0 and end > start:
+                    json_str = content[start:end]
+                    result = json.loads(json_str)
+                else:
+                    result = {"can_handle": True, "complexity_score": 0.5}
+            except json.JSONDecodeError:
+                result = {"can_handle": True, "complexity_score": 0.5}
+
+            # 决策逻辑：高复杂度 + 无法处理 = 需要路由
+            complexity_threshold = 0.8
+            return not result.get("can_handle", True) or result.get("complexity_score", 0) > complexity_threshold
+
+        except Exception as e:
+            # Self-Reflection失败，默认不路由（保守策略）
+            return False
+
+    async def _classify_intent_by_reflection(self, agent, task: str) -> str:
+        """
+        Self-Reflection 意图分类：替代硬编码关键词
+
+        让 LLM 自己判断任务意图类型
+
+        Args:
+            agent: Agent 实例
+            task: 任务描述
+
+        Returns:
+            str: 意图类型 (search/code/qa/analysis/chat)
+        """
+        # 简短任务直接返回默认意图
+        if len(task) < 10:
+            return "chat"
+
+        # Self-Reflection prompt
+        intent_prompt = f"""任务：{task}
+
+请判断这个任务的意图类型：
+- search：需要搜索外部信息（天气、新闻、实时数据）
+- code：编程相关（代码、bug、函数、实现）
+- qa：简单问答（是什么、为什么、解释）
+- analysis：深度分析（对比、评估、优缺点）
+- chat：日常对话（问候、闲聊）
+
+输出 JSON：
+{"intent": "类型"}
+
+只输出意图类型，不要解释。
+"""
+
+        try:
+            response = await agent._call_llm_async([{"role": "user", "content": intent_prompt}])
+            content = response.get("content", "{}")
+
+            import json
+            try:
+                start = content.find("{")
+                end = content.rfind("}") + 1
+                if start >= 0 and end > start:
+                    json_str = content[start:end]
+                    result = json.loads(json_str)
+                    intent = result.get("intent", "chat")
+                    # 验证意图类型是否有效
+                    valid_intents = ["search", "code", "qa", "analysis", "chat"]
+                    return intent if intent in valid_intents else "chat"
+                else:
+                    return "chat"
+            except json.JSONDecodeError:
+                return "chat"
+
+        except Exception as e:
+            # Self-Reflection失败，回退到简单判断
+            return "chat"

@@ -361,24 +361,23 @@ class RetryStrategy:
 
     def _simplify_query(self, query: str) -> str:
         """
-        简化查询词（通用策略）
+        简化查询词（No Code 策略）
 
-        移除常见的冗余修饰词
+        不硬编码修饰词列表，而是：
+        1. 移除祈使句前缀（通用语法模式）
+        2. 移除多余空格
+        3. LLM 在综合阶段会自主判断结果相关性并调整
         """
         import re
 
-        # 移除祈使句前缀
+        # 只移除祈使句前缀（语法层面的通用处理）
         simplified = re.sub(r'^(帮我|请|帮我查|帮我搜索|帮我找一下)', '', query)
         simplified = re.sub(r'^搜索|^查一下|^找一下', '', simplified)
 
-        # 移除常见修饰词
-        filler_words = ["那个啥", "啥的", "什么的", "具体", "详细", "完整", "一下"]
-        for word in filler_words:
-            simplified = simplified.replace(word, "")
-
-        # 移除多余空格
+        # 移除多余空格（通用处理）
         simplified = re.sub(r'\s+', ' ', simplified).strip()
 
+        # 如果简化后太短，返回原查询让 LLM 自行处理
         return simplified if len(simplified) >= 2 else query
 
 
