@@ -6,7 +6,7 @@
 from typing import Optional
 from dataclasses import dataclass
 from .agent import Agent
-from .memory_enhanced import EnhancedMemory, Experience
+from .memory import Memory, Experience, EnhancedMemory
 from .strategies import (
     ExecutionStrategy,
     DirectStrategy,

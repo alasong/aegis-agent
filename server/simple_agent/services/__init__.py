@@ -60,12 +60,6 @@ from simple_agent.services.session_output import (
     get_session_output_manager,
 )
 
-# 会话管理（已废弃）
-from simple_agent.services.session import (
-    SessionManager,
-    get_session_manager,
-)
-
 __all__ = [
     # API
     "create_app",
@@ -99,7 +93,4 @@ __all__ = [
     "TaskOutput",
     "SessionOutputManager",
     "get_session_output_manager",
-    # Session Manager (deprecated)
-    "SessionManager",
-    "get_session_manager",
 ]

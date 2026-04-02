@@ -6,7 +6,7 @@ Integrates OpenClaw's 9-layer architecture with existing strategy routing
 import asyncio
 from typing import Optional
 from .agent import Agent
-from .memory_enhanced import EnhancedMemory, Experience
+from .memory import Memory, Experience, EnhancedMemory
 from .strategies import StrategyFactory
 from .strategy_router import StrategyRouter
 from .nine_layer.system_prompt import NineLayerSystemPrompt

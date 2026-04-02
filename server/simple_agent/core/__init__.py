@@ -77,8 +77,8 @@ from simple_agent.dev.flow_tracer import (
     get_flow_summary as get_flow_trace_summary,
 )
 
-# 增强功能 (阶段 1)
-from .memory_enhanced import EnhancedMemory, Experience
+# 增强功能 (已合并到 Memory)
+from .memory import Memory, Experience, EnhancedMemory  # 向后兼容别名
 from .reasoning_modes import TreeOfThought, ReflectionLoop
 from .skill_learning import SkillLibrary, Skill
 from .agent_enhanced import EnhancedAgent
