@@ -321,7 +321,11 @@ class Agent:
         from .efficient_strategy import EfficientPlanStrategy
 
         strategy = EfficientPlanStrategy()
-        result = asyncio.run(strategy.execute(self, user_input, verbose=verbose))
+        loop = asyncio.new_event_loop()
+        try:
+            result = loop.run_until_complete(strategy.execute(self, user_input, verbose=verbose))
+        finally:
+            loop.close()
 
         # 添加到记忆
         self.memory.add_user(user_input)

@@ -51,13 +51,13 @@ class BootstrapHook:
 class BootstrapHookSystem:
     """Layer 8: Bootstrap Hook System - Dynamic context injection"""
 
-    def __init__(self, hooks_dir: Optional[str] = None, max_chars: int = 50000):
+    def __init__(self, hooks_dir: Optional[str] = None, max_chars: int = 50000, create_defaults: bool = False):
         self.hooks_dir = hooks_dir or os.path.join(os.getcwd(), ".openclaw", "hooks")
         self.max_chars = max_chars
         self.hooks: Dict[str, BootstrapHook] = {}
-        self._discover_hooks()
+        self._discover_hooks(create_defaults=create_defaults)
 
-    def _discover_hooks(self):
+    def _discover_hooks(self, create_defaults: bool = False):
         """Discover bootstrap hooks from hooks directory"""
         if not os.path.exists(self.hooks_dir):
             os.makedirs(self.hooks_dir, exist_ok=True)
@@ -70,7 +70,10 @@ class BootstrapHookSystem:
         ]
 
         if not py_files:
-            self._create_default_hooks()
+            if create_defaults:
+                self._create_default_hooks()
+            else:
+                self._load_in_memory_defaults()
             return
 
         for filename in py_files:
@@ -107,6 +110,37 @@ Active agents: {len(context.get('agents', []))}
             with open(hook_path, "w") as f:
                 f.write(content)
             self.hooks[hook_name] = BootstrapHook(hook_name, hook_path, self.max_chars)
+
+    def _load_in_memory_defaults(self):
+        """Load default hooks in-memory without writing to disk"""
+        import datetime
+
+        def agent_bootstrap_hook(context):
+            """Primary bootstrap hook for agent context injection"""
+            return """## Agent Bootstrap Context
+This is dynamically injected context from the agent_bootstrap hook.
+You can customize this to add project-specific information,
+CI/CD status, database connections, or any other runtime context.
+"""
+
+        def before_prompt_build_hook(context):
+            """Execute before prompt is built"""
+            return f"""## Build Time Context
+Prompt built at: {datetime.datetime.now().isoformat()}
+Available tools: {len(context.get('tools', []))}
+Active agents: {len(context.get('agents', []))}
+"""
+
+        in_memory_hooks = {
+            "agent_bootstrap": agent_bootstrap_hook,
+            "before_prompt_build": before_prompt_build_hook,
+        }
+
+        for hook_name, hook_func in in_memory_hooks.items():
+            hook = BootstrapHook(hook_name, "", self.max_chars)
+            hook.hook_function = hook_func
+            hook.loaded = True
+            self.hooks[hook_name] = hook
 
     def get_hook(self, name: str) -> Optional[BootstrapHook]:
         """Get hook by name"""

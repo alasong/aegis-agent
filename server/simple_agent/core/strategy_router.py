@@ -42,6 +42,8 @@
 """
 
 import asyncio
+import json
+import logging
 import re
 from typing import Optional, Any, Dict, List
 from dataclasses import dataclass, field
@@ -299,11 +301,16 @@ class StrategyRouter:
             response = self.llm.chat([{"role": "user", "content": prompt}])
             content = response.get("content", "")
 
-            # 提取 JSON
-            import json
-            json_match = re.search(r'\{[\s\S]*\}', content)
-            if json_match:
-                return json.loads(json_match.group())
+            # Strip markdown code fences if present
+            content = re.sub(r'^```(?:json)?\s*', '', content)
+            content = re.sub(r'\s*```\s*$', '', content)
+
+            # Robust extraction: find first { and last } that form valid JSON
+            first_brace = content.find('{')
+            last_brace = content.rfind('}')
+            if first_brace >= 0 and last_brace > first_brace:
+                json_str = content[first_brace:last_brace + 1]
+                return json.loads(json_str)
 
             return {
                 "complexity": 0.5,
@@ -311,7 +318,16 @@ class StrategyRouter:
                 "needs_multiple_professionals": False,
                 "task_type": "other"
             }
-        except Exception:
+        except json.JSONDecodeError as e:
+            logging.warning("StrategyRouter: LLM returned invalid JSON: %s", e)
+            return {
+                "complexity": 0.5,
+                "required_skills": [],
+                "needs_multiple_professionals": False,
+                "task_type": "other"
+            }
+        except Exception as e:
+            logging.warning("StrategyRouter: LLM analysis failed: %s", e)
             return {
                 "complexity": 0.5,
                 "required_skills": [],

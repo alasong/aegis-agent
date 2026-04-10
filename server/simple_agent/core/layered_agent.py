@@ -50,9 +50,9 @@ class LayeredAgent(Agent):
             print(f"Selected path: {path.value}")
         
         if path == ProcessingPath.SIMPLE:
-            return super().run(user_input, verbose, debug, output_dir, enable_self_healing, enable_sandbox)
+            return super().run(user_input, verbose, debug, output_dir, enable_self_healing=False, enable_sandbox=False)
         else:
-            return super().run(user_input, verbose, debug, output_dir, enable_self_healing, enable_sandbox)
+            return super().run(user_input, verbose, debug, output_dir, enable_self_healing=enable_self_healing, enable_sandbox=enable_sandbox)
 
 def create_layered_agent(**kwargs) -> LayeredAgent:
     return LayeredAgent(**kwargs)

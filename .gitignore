@@ -1,53 +1,65 @@
-# 输出目录 - 所有生成的文件
-output/
-*.log
-*.tmp
-
-# 临时文件
+# Python byte-compiled
 __pycache__/
 *.py[cod]
 *$py.class
-*.so
-.omc/
+*.pyc
+*.pyo
 
-# 虚拟环境
+# Distribution / packaging
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+
+# Virtual environments
 .venv/
 venv/
 ENV/
 env/
 
-# IDE 配置
+# Environment variables
+.env
+.env.local
+.env.*.local
+*.env
+
+# IDE
 .idea/
 .vscode/
 *.swp
 *.swo
 *~
+*.sublime-*
 
-# 测试结果
-.pytest_cache/
-.coverage
-htmlcov/
-
-# 日志文件
-*.log
-logs/
-
-# 环境变量
-.env
-.env.local
-.env.*.local
-
-# 系统文件
+# OS
 .DS_Store
 Thumbs.db
 
-# Session 持久化数据
-server/output/
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
 
-# Node.js (webui 如果有)
-webui/node_modules/
-webui/dist/
-webui/.next/
+# Output and runtime artifacts
+output/
+logs/
+*.tmp
+
+# oh-my-claudecode state
+.omc/
+
+# Server runtime
+server/output/
+server/reflection_logs/
+server/api_keys.json
+server/.coverage
 
 # Git worktrees
 .worktrees/
+
+# Web UI (if present)
+webui/node_modules/
+webui/dist/
+webui/.next/

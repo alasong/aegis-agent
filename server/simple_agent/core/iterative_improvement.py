@@ -247,17 +247,17 @@ class IterativeImprovementLoop:
     6. 循环直到达标或无法改进
     """
 
-    MAX_ITERATIONS = 3  # 最大迭代次数
-
     def __init__(
         self,
         evaluator: ResultQualityEvaluator,
         improver: Improver,
-        quality_threshold: float = 0.7
+        quality_threshold: float = 0.7,
+        max_iterations: int = 3
     ):
         self.evaluator = evaluator
         self.improver = improver
         self.quality_threshold = quality_threshold
+        self.max_iterations = max_iterations
 
     async def execute(
         self,
@@ -286,7 +286,7 @@ class IterativeImprovementLoop:
         current_result = initial_result
         current_args = original_args.copy()
 
-        for iteration in range(self.MAX_ITERATIONS):
+        for iteration in range(self.max_iterations):
             # Step 1: 评估
             quality = self.evaluator.evaluate(
                 tool_name, current_result, task
@@ -361,7 +361,7 @@ class IterativeImprovementLoop:
         # 达到最大迭代次数
         final_quality = self.evaluator.evaluate(tool_name, current_result, task)
         if verbose:
-            print(f"[改进循环] 达到最大迭代次数 {self.MAX_ITERATIONS}")
+            print(f"[改进循环] 达到最大迭代次数 {self.max_iterations}")
             print(f"  最终分数: {final_quality.score:.2f}")
 
         return current_result, final_quality, history
@@ -401,7 +401,8 @@ improver = Improver()
 
 def create_improvement_loop(
     quality_threshold: float = 0.7,
-    llm_client=None
+    llm_client=None,
+    max_iterations: int = 3
 ) -> IterativeImprovementLoop:
     """创建迭代改进循环实例"""
     evaluator = ResultQualityEvaluator()
@@ -409,5 +410,6 @@ def create_improvement_loop(
     return IterativeImprovementLoop(
         evaluator=evaluator,
         improver=improver,
-        quality_threshold=quality_threshold
+        quality_threshold=quality_threshold,
+        max_iterations=max_iterations
     )

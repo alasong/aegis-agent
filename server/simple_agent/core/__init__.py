@@ -17,6 +17,7 @@
 from .tool import BaseTool, ToolResult, ToolRegistry
 from .memory import Memory
 from .llm import LLM, OpenAILLM, LLMInterface
+from .llm_anthropic import AnthropicLLM
 from .agent import Agent, AgentInfo, AgentErrorEnhancer
 from .resource import ResourceRepository, repo, ToolEntry, LLMEntry, tool, register_llm
 from .factory import create_agent, update_prompt, get_agent, list_agents, AgentGenerator
@@ -169,6 +170,7 @@ __all__ = [
     "Memory",
     "LLMInterface",
     "OpenAILLM",
+    "AnthropicLLM",
     "Agent",
     "AgentInfo",
     "AgentErrorEnhancer",
