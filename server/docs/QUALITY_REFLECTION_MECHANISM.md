@@ -6,7 +6,7 @@
 
 ## 概述
 
-Simple Agent 通过两层质量保障机制提高代码输出质量：
+Aegis Agent 通过两层质量保障机制提高代码输出质量：
 
 1. **Prompt 层反思机制** - 在 LLM 提示词中引导反思
 2. **代码层质量门禁** - 静态分析代码输出，添加质量提示
@@ -74,7 +74,7 @@ Simple Agent 通过两层质量保障机制提高代码输出质量：
 
 ### 3.1 CodeQualityGate 模块
 
-位置: `simple_agent/swarm/quality/code_quality_gate.py`
+位置: `aegis_agent/swarm/quality/code_quality_gate.py`
 
 ### 3.2 检查类别
 
@@ -124,7 +124,7 @@ LOW       # 建议改进，不影响输出
 ### 3.4 使用示例
 
 ```python
-from simple_agent.swarm.quality import CodeQualityGate, TaskType
+from aegis_agent.swarm.quality import CodeQualityGate, TaskType
 
 gate = CodeQualityGate()
 report = gate.check(code_output, TaskType.T1_CRITICAL_FIX)

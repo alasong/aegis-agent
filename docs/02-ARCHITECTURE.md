@@ -1,8 +1,8 @@
-# Simple Agent 架构设计
+# Aegis Agent 架构设计
 
 ## 1. 架构概览
 
-Simple Agent 是一个多层架构的智能代理系统，支持复杂的多代理协作和智能任务执行。
+Aegis Agent 是一个多层架构的智能代理系统，支持复杂的多代理协作和智能任务执行。
 
 ### 1.1 核心价值
 
@@ -86,7 +86,7 @@ POST /api/v1/session/{session_id}/task
 ### 2.3 使用示例
 
 ```python
-from simple_agent.core.task_coordinator import get_coordinator
+from aegis_agent.core.task_coordinator import get_coordinator
 
 coordinator = get_coordinator()
 
@@ -211,7 +211,7 @@ Session
 ### 3.1 Agent
 
 ```python
-from simple_agent.core import Agent, OpenAILLM
+from aegis_agent.core import Agent, OpenAILLM
 
 llm = OpenAILLM()
 agent = Agent(
@@ -226,7 +226,7 @@ agent = Agent(
 ### 3.2 SwarmOrchestrator
 
 ```python
-from simple_agent.swarm import SwarmOrchestrator
+from aegis_agent.swarm import SwarmOrchestrator
 
 orchestrator = SwarmOrchestrator(
     agent_pool=[agent1, agent2, ...],
@@ -239,7 +239,7 @@ result = await orchestrator.solve("复杂任务")
 ### 3.3 TaskScheduler
 
 ```python
-from simple_agent.core.dynamic_scheduler import create_scheduler, TaskPriority
+from aegis_agent.core.dynamic_scheduler import create_scheduler, TaskPriority
 
 scheduler = create_scheduler(agents=[...], max_concurrent=3)
 scheduler.add_task("t1", "任务", required_skills=["coding"], priority=TaskPriority.HIGH)
@@ -249,7 +249,7 @@ results = await scheduler.schedule_and_execute(agent_pool=[...], parallel=True)
 ### 3.4 Blackboard
 
 ```python
-from simple_agent.swarm import Blackboard
+from aegis_agent.swarm import Blackboard
 
 bb = Blackboard()
 bb.write("key", "value", agent_id="Agent1")

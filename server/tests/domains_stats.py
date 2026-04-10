@@ -25,8 +25,8 @@ def cprint(text, color=None, attrs=None):
 
 def load_all_agents():
     """加载所有 Agent 配置"""
-    # Try simple_agent first, then customization
-    builtin_agents_dir = Path(__file__).parent.parent / "simple_agent" / "builtin_agents" / "configs"
+    # Try aegis_agent first, then customization
+    builtin_agents_dir = Path(__file__).parent.parent / "aegis_agent" / "builtin_agents" / "configs"
     if not builtin_agents_dir.exists():
         builtin_agents_dir = Path(__file__).parent.parent / "builtin_agents" / "configs"
 

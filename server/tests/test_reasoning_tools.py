@@ -22,8 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 def create_test_agent():
     """创建测试用 Agent"""
-    from simple_agent.core.agent import Agent
-    from simple_agent.core.llm import get_llm
+    from aegis_agent.core.agent import Agent
+    from aegis_agent.core.llm import get_llm
 
     llm = get_llm()
     return Agent(
@@ -158,7 +158,7 @@ async def test_multi_path_optimizer():
 def main():
     """主函数"""
     print("\n" + "=" * 60)
-    print("Simple Agent - 推理工具测试")
+    print("Aegis Agent - 推理工具测试")
     print("=" * 60)
 
     # 检查是否有命令行参数

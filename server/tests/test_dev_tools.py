@@ -45,7 +45,7 @@ class TestGitWorktreeManager:
 
     def test_create_worktree(self, temp_repo):
         """测试创建 worktree"""
-        from simple_agent.dev.git_worktree import GitWorktreeManager
+        from aegis_agent.dev.git_worktree import GitWorktreeManager
 
         manager = GitWorktreeManager(temp_repo)
         worktree = manager.create_worktree(
@@ -59,7 +59,7 @@ class TestGitWorktreeManager:
 
     def test_list_worktrees(self, temp_repo):
         """测试列出 worktrees"""
-        from simple_agent.dev.git_worktree import GitWorktreeManager
+        from aegis_agent.dev.git_worktree import GitWorktreeManager
 
         manager = GitWorktreeManager(temp_repo)
 
@@ -72,7 +72,7 @@ class TestGitWorktreeManager:
 
     def test_remove_worktree(self, temp_repo):
         """测试删除 worktree"""
-        from simple_agent.dev.git_worktree import GitWorktreeManager
+        from aegis_agent.dev.git_worktree import GitWorktreeManager
 
         manager = GitWorktreeManager(temp_repo)
 
@@ -85,7 +85,7 @@ class TestGitWorktreeManager:
 
     def test_get_worktree(self, temp_repo):
         """测试获取 worktree 信息"""
-        from simple_agent.dev.git_worktree import GitWorktreeManager
+        from aegis_agent.dev.git_worktree import GitWorktreeManager
 
         manager = GitWorktreeManager(temp_repo)
         worktree = manager.create_worktree("feature-get")
@@ -96,7 +96,7 @@ class TestGitWorktreeManager:
 
     def test_get_status(self, temp_repo):
         """测试获取状态"""
-        from simple_agent.dev.git_worktree import GitWorktreeManager
+        from aegis_agent.dev.git_worktree import GitWorktreeManager
 
         manager = GitWorktreeManager(temp_repo)
         manager.create_worktree("feature-status")
@@ -125,7 +125,7 @@ class TestDevEnvironmentSetup:
 
     def test_detect_environment_python(self, temp_project):
         """测试环境检测 - Python"""
-        from simple_agent.dev.environment_setup import DevEnvironmentSetup, LanguageType
+        from aegis_agent.dev.environment_setup import DevEnvironmentSetup, LanguageType
 
         setup = DevEnvironmentSetup(temp_project)
         info = setup.detect_environment()
@@ -134,7 +134,7 @@ class TestDevEnvironmentSetup:
 
     def test_detect_environment_node(self, tmp_path):
         """测试环境检测 - Node.js"""
-        from simple_agent.dev.environment_setup import DevEnvironmentSetup, LanguageType
+        from aegis_agent.dev.environment_setup import DevEnvironmentSetup, LanguageType
 
         project_path = tmp_path / "node_project"
         project_path.mkdir()
@@ -147,7 +147,7 @@ class TestDevEnvironmentSetup:
 
     def test_setup_environment(self, temp_project):
         """测试环境设置"""
-        from simple_agent.dev.environment_setup import DevEnvironmentSetup
+        from aegis_agent.dev.environment_setup import DevEnvironmentSetup
 
         setup = DevEnvironmentSetup(temp_project)
         result = setup.setup(create_venv=True, install_deps=False)
@@ -158,7 +158,7 @@ class TestDevEnvironmentSetup:
 
     def test_run_command_in_venv(self, temp_project):
         """测试在虚拟环境中运行命令"""
-        from simple_agent.dev.environment_setup import DevEnvironmentSetup
+        from aegis_agent.dev.environment_setup import DevEnvironmentSetup
 
         setup = DevEnvironmentSetup(temp_project)
         setup.setup(create_venv=True, install_deps=False)
@@ -175,7 +175,7 @@ class TestProjectInitializer:
 
     def test_init_python_project(self, tmp_path):
         """测试初始化 Python 项目"""
-        from simple_agent.dev.environment_setup import ProjectInitializer
+        from aegis_agent.dev.environment_setup import ProjectInitializer
 
         project_path = tmp_path / "python_project"
         initializer = ProjectInitializer(str(project_path))
@@ -194,7 +194,7 @@ class TestProjectInitializer:
 
     def test_init_node_project(self, tmp_path):
         """测试初始化 Node.js 项目"""
-        from simple_agent.dev.environment_setup import ProjectInitializer
+        from aegis_agent.dev.environment_setup import ProjectInitializer
 
         project_path = tmp_path / "node_project"
         initializer = ProjectInitializer(str(project_path))
@@ -255,7 +255,7 @@ def hello():
 
     def test_run_lint_skip(self, python_project):
         """测试运行 lint（跳过，因为未安装 flake8）"""
-        from simple_agent.dev.workflow import DevWorkflowRunner, CheckStatus
+        from aegis_agent.dev.workflow import DevWorkflowRunner, CheckStatus
 
         runner = DevWorkflowRunner(python_project, venv_path=os.path.join(python_project, ".venv"))
         result = runner.run_lint()
@@ -265,7 +265,7 @@ def hello():
 
     def test_run_test_pass(self, python_project):
         """测试运行测试"""
-        from simple_agent.dev.workflow import DevWorkflowRunner, CheckStatus
+        from aegis_agent.dev.workflow import DevWorkflowRunner, CheckStatus
 
         runner = DevWorkflowRunner(python_project, venv_path=os.path.join(python_project, ".venv"))
         result = runner.run_test()
@@ -275,7 +275,7 @@ def hello():
 
     def test_run_full_workflow(self, python_project):
         """测试运行完整工作流"""
-        from simple_agent.dev.workflow import DevWorkflowRunner
+        from aegis_agent.dev.workflow import DevWorkflowRunner
 
         runner = DevWorkflowRunner(python_project, venv_path=os.path.join(python_project, ".venv"))
         result = runner.run_full_workflow()
@@ -305,7 +305,7 @@ class TestAgentTools:
 
     def test_git_worktree_tool(self, temp_repo):
         """测试 GitWorktreeTool"""
-        from simple_agent.dev.tools import GitWorktreeTool
+        from aegis_agent.dev.tools import GitWorktreeTool
 
         tool = GitWorktreeTool(repo_path=temp_repo)
 
@@ -324,7 +324,7 @@ class TestAgentTools:
 
     def test_dev_environment_tool(self, tmp_path):
         """测试 DevEnvironmentTool"""
-        from simple_agent.dev.tools import DevEnvironmentTool
+        from aegis_agent.dev.tools import DevEnvironmentTool
 
         project_path = tmp_path / "env_tool_test"
         project_path.mkdir()
@@ -341,7 +341,7 @@ class TestAgentTools:
 
     def test_dev_workflow_tool(self, tmp_path):
         """测试 DevWorkflowTool"""
-        from simple_agent.dev.tools import DevWorkflowTool
+        from aegis_agent.dev.tools import DevWorkflowTool
 
         project_path = tmp_path / "workflow_tool_test"
         project_path.mkdir()
@@ -365,7 +365,7 @@ class TestIntegration:
 
     def test_full_development_flow(self, tmp_path):
         """测试完整开发流程"""
-        from simple_agent.dev import (
+        from aegis_agent.dev import (
             GitWorktreeManager,
             ProjectInitializer,
             DevWorkflowRunner

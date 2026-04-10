@@ -21,7 +21,7 @@ class TestLLMStreaming:
 
     def test_llm_streaming_method_exists(self):
         """测试 LLM 有 streaming 方法"""
-        from simple_agent.core.llm import LLM
+        from aegis_agent.core.llm import LLM
 
         llm = LLM.__new__(LLM)
         llm.model = "test"
@@ -36,7 +36,7 @@ class TestLLMStreaming:
 
     def test_llm_chat_accepts_stream_param(self):
         """测试 chat 方法接受 stream 参数"""
-        from simple_agent.core.llm import LLM
+        from aegis_agent.core.llm import LLM
         import inspect
 
         sig = inspect.signature(LLM.chat)
@@ -50,14 +50,14 @@ class TestParallelToolExecution:
 
     def test_execute_tools_parallel_method_exists(self):
         """测试 Agent 有并行执行方法"""
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.agent import Agent
 
         assert hasattr(Agent, '_execute_tools_parallel')
 
     def test_execute_tools_parallel_single_tool(self):
         """测试单工具直接执行"""
-        from simple_agent.core.agent import Agent
-        from simple_agent.core.tool import BaseTool, ToolResult
+        from aegis_agent.core.agent import Agent
+        from aegis_agent.core.tool import BaseTool, ToolResult
 
         class MockTool(BaseTool):
             @property
@@ -89,8 +89,8 @@ class TestParallelToolExecution:
 
     def test_execute_tools_parallel_multiple_tools(self):
         """测试多工具并行执行"""
-        from simple_agent.core.agent import Agent
-        from simple_agent.core.tool import BaseTool, ToolResult
+        from aegis_agent.core.agent import Agent
+        from aegis_agent.core.tool import BaseTool, ToolResult
         import time
 
         class SlowTool(BaseTool):
@@ -139,7 +139,7 @@ class TestMemorySlidingWindow:
 
     def test_memory_window_config(self):
         """测试滑动窗口配置"""
-        from simple_agent.core.memory import Memory
+        from aegis_agent.core.memory import Memory
 
         mem = Memory(window_size=5, summary_threshold=10)
 
@@ -148,7 +148,7 @@ class TestMemorySlidingWindow:
 
     def test_memory_turn_count(self):
         """测试对话轮数统计"""
-        from simple_agent.core.memory import Memory
+        from aegis_agent.core.memory import Memory
 
         mem = Memory()
 
@@ -161,7 +161,7 @@ class TestMemorySlidingWindow:
 
     def test_memory_window_applies_on_threshold(self):
         """测试滑动窗口在阈值时触发"""
-        from simple_agent.core.memory import Memory
+        from aegis_agent.core.memory import Memory
 
         mem = Memory(window_size=3, summary_threshold=5)
 
@@ -175,7 +175,7 @@ class TestMemorySlidingWindow:
 
     def test_memory_window_stats(self):
         """测试窗口统计信息"""
-        from simple_agent.core.memory import Memory
+        from aegis_agent.core.memory import Memory
 
         mem = Memory(window_size=5, summary_threshold=10)
 
@@ -191,7 +191,7 @@ class TestSystemPromptCache:
 
     def test_cache_create(self):
         """测试缓存创建"""
-        from simple_agent.core.llm import SystemPromptCache
+        from aegis_agent.core.llm import SystemPromptCache
 
         cache = SystemPromptCache(max_size=10, ttl_seconds=60)
 
@@ -199,7 +199,7 @@ class TestSystemPromptCache:
 
     def test_cache_set_and_get(self):
         """测试缓存存取"""
-        from simple_agent.core.llm import SystemPromptCache
+        from aegis_agent.core.llm import SystemPromptCache
 
         cache = SystemPromptCache()
         prompt = "You are a helpful assistant."
@@ -216,7 +216,7 @@ class TestSystemPromptCache:
 
     def test_cache_miss(self):
         """测试缓存未命中"""
-        from simple_agent.core.llm import SystemPromptCache
+        from aegis_agent.core.llm import SystemPromptCache
 
         cache = SystemPromptCache()
 
@@ -226,7 +226,7 @@ class TestSystemPromptCache:
 
     def test_cache_stats(self):
         """测试缓存统计"""
-        from simple_agent.core.llm import SystemPromptCache
+        from aegis_agent.core.llm import SystemPromptCache
 
         cache = SystemPromptCache()
 
@@ -241,7 +241,7 @@ class TestSystemPromptCache:
 
     def test_cache_warm_up(self):
         """测试缓存预热"""
-        from simple_agent.core.llm import SystemPromptCache
+        from aegis_agent.core.llm import SystemPromptCache
 
         cache = SystemPromptCache()
 
@@ -256,7 +256,7 @@ class TestSystemPromptCache:
 
     def test_global_cache_instance(self):
         """测试全局缓存实例"""
-        from simple_agent.core.llm import get_system_prompt_cache
+        from aegis_agent.core.llm import get_system_prompt_cache
 
         cache1 = get_system_prompt_cache()
         cache2 = get_system_prompt_cache()
@@ -269,7 +269,7 @@ class TestConnectionPool:
 
     def test_connection_pool_create(self):
         """测试连接池创建"""
-        from simple_agent.core.connection_pool import ConnectionPoolManager
+        from aegis_agent.core.connection_pool import ConnectionPoolManager
 
         pool = ConnectionPoolManager(pool_size=5)
 
@@ -278,7 +278,7 @@ class TestConnectionPool:
 
     def test_connection_pool_warm_up(self):
         """测试连接池预热"""
-        from simple_agent.core.connection_pool import ConnectionPoolManager
+        from aegis_agent.core.connection_pool import ConnectionPoolManager
 
         pool = ConnectionPoolManager()
         pool.warm_up()
@@ -288,7 +288,7 @@ class TestConnectionPool:
 
     def test_connection_pool_stats(self):
         """测试连接池统计"""
-        from simple_agent.core.connection_pool import ConnectionPoolManager
+        from aegis_agent.core.connection_pool import ConnectionPoolManager
 
         pool = ConnectionPoolManager()
         stats = pool.get_stats()
@@ -298,7 +298,7 @@ class TestConnectionPool:
 
     def test_global_pool_instance(self):
         """测试全局连接池实例"""
-        from simple_agent.core.connection_pool import get_connection_pool
+        from aegis_agent.core.connection_pool import get_connection_pool
 
         pool1 = get_connection_pool()
         pool2 = get_connection_pool()
@@ -311,7 +311,7 @@ class TestThreePoolCoordinator:
 
     def test_coordinator_create(self):
         """测试协调器创建"""
-        from simple_agent.core.connection_pool import ThreePoolCoordinator
+        from aegis_agent.core.connection_pool import ThreePoolCoordinator
 
         coord = ThreePoolCoordinator()
 
@@ -319,7 +319,7 @@ class TestThreePoolCoordinator:
 
     def test_coordinator_stats(self):
         """测试协调器统计"""
-        from simple_agent.core.connection_pool import ThreePoolCoordinator
+        from aegis_agent.core.connection_pool import ThreePoolCoordinator
 
         coord = ThreePoolCoordinator()
         stats = coord.get_all_stats()
@@ -333,7 +333,7 @@ class TestAsyncParallelExecutor:
 
     def test_executor_create(self):
         """测试执行器创建"""
-        from simple_agent.core.async_parallel_executor import AsyncParallelAgentExecutor
+        from aegis_agent.core.async_parallel_executor import AsyncParallelAgentExecutor
 
         executor = AsyncParallelAgentExecutor()
 
@@ -341,7 +341,7 @@ class TestAsyncParallelExecutor:
 
     def test_executor_stats(self):
         """测试执行器统计"""
-        from simple_agent.core.async_parallel_executor import AsyncParallelAgentExecutor
+        from aegis_agent.core.async_parallel_executor import AsyncParallelAgentExecutor
 
         executor = AsyncParallelAgentExecutor()
         stats = executor.get_stats()
@@ -352,7 +352,7 @@ class TestAsyncParallelExecutor:
     @pytest.mark.asyncio
     async def test_execute_single_task(self):
         """测试执行单个任务"""
-        from simple_agent.core.async_parallel_executor import AsyncParallelAgentExecutor
+        from aegis_agent.core.async_parallel_executor import AsyncParallelAgentExecutor
 
         executor = AsyncParallelAgentExecutor()
 
@@ -369,7 +369,7 @@ class TestAsyncParallelExecutor:
     @pytest.mark.asyncio
     async def test_execute_parallel_tasks(self):
         """测试并行执行多个任务"""
-        from simple_agent.core.async_parallel_executor import AsyncParallelAgentExecutor
+        from aegis_agent.core.async_parallel_executor import AsyncParallelAgentExecutor
 
         executor = AsyncParallelAgentExecutor()
 
@@ -388,15 +388,15 @@ class TestIntegration:
 
     def test_all_components_importable(self):
         """测试所有组件可导入"""
-        from simple_agent.core.llm import (
+        from aegis_agent.core.llm import (
             LLM, SystemPromptCache, get_system_prompt_cache
         )
-        from simple_agent.core.memory import Memory
-        from simple_agent.core.agent import Agent
-        from simple_agent.core.connection_pool import (
+        from aegis_agent.core.memory import Memory
+        from aegis_agent.core.agent import Agent
+        from aegis_agent.core.connection_pool import (
             ConnectionPoolManager, ThreePoolCoordinator, get_connection_pool
         )
-        from simple_agent.core.async_parallel_executor import (
+        from aegis_agent.core.async_parallel_executor import (
             AsyncParallelAgentExecutor, run_parallel_agents
         )
 
@@ -410,9 +410,9 @@ class TestIntegration:
 
     def test_memory_with_agent(self):
         """测试 Memory 滑动窗口与 Agent 集成"""
-        from simple_agent.core.agent import Agent
-        from simple_agent.core.memory import Memory
-        from simple_agent.core.tool import BaseTool, ToolResult
+        from aegis_agent.core.agent import Agent
+        from aegis_agent.core.memory import Memory
+        from aegis_agent.core.tool import BaseTool, ToolResult
 
         class EchoTool(BaseTool):
             @property

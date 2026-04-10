@@ -19,7 +19,7 @@ class TestSandbox:
     def setup_method(self):
         """每个测试前创建临时目录"""
         self.test_dir = tempfile.mkdtemp(prefix="sandbox_test_")
-        from simple_agent.core.sandbox import SandboxManager, Sandbox
+        from aegis_agent.core.sandbox import SandboxManager, Sandbox
         self.sandbox_manager = SandboxManager(self.test_dir)
 
     def teardown_method(self):
@@ -72,7 +72,7 @@ class TestSandbox:
 
     def test_sandbox_save_tool_call(self):
         """测试记录工具调用"""
-        from simple_agent.core.sandbox import ToolCallRecord
+        from aegis_agent.core.sandbox import ToolCallRecord
 
         sandbox = self.sandbox_manager.create_sandbox("test_004")
         record = ToolCallRecord(
@@ -185,7 +185,7 @@ class TestSandbox:
 
     def test_manifest_save_and_load(self):
         """测试清单保存和加载"""
-        from simple_agent.core.sandbox import Manifest
+        from aegis_agent.core.sandbox import Manifest
 
         sandbox = self.sandbox_manager.create_sandbox("test_011")
 
@@ -219,7 +219,7 @@ class TestSandboxManager:
     def setup_method(self):
         """每个测试前创建临时目录"""
         self.test_dir = tempfile.mkdtemp(prefix="sandbox_manager_test_")
-        from simple_agent.core.sandbox import SandboxManager
+        from aegis_agent.core.sandbox import SandboxManager
         self.sandbox_manager = SandboxManager(self.test_dir)
 
     def teardown_method(self):
@@ -288,7 +288,7 @@ class TestSandboxPathParsing:
     def setup_method(self):
         """每个测试前创建临时目录"""
         self.test_dir = tempfile.mkdtemp(prefix="sandbox_path_test_")
-        from simple_agent.core.sandbox import SandboxManager
+        from aegis_agent.core.sandbox import SandboxManager
         self.sandbox_manager = SandboxManager(self.test_dir)
         self.sandbox = self.sandbox_manager.create_sandbox("path_test")
 
@@ -299,7 +299,7 @@ class TestSandboxPathParsing:
 
     def test_output_prefix(self):
         """测试 output:/ 前缀"""
-        from simple_agent.core.sandbox import parse_sandbox_path
+        from aegis_agent.core.sandbox import parse_sandbox_path
 
         target_dir, rel_path, error = parse_sandbox_path("output:/file.txt", self.sandbox)
 
@@ -309,7 +309,7 @@ class TestSandboxPathParsing:
 
     def test_sandbox_prefix(self):
         """测试 sandbox:/ 前缀"""
-        from simple_agent.core.sandbox import parse_sandbox_path
+        from aegis_agent.core.sandbox import parse_sandbox_path
 
         target_dir, rel_path, error = parse_sandbox_path("sandbox:/config.json", self.sandbox)
 
@@ -319,7 +319,7 @@ class TestSandboxPathParsing:
 
     def test_temp_prefix(self):
         """测试 temp:/ 前缀"""
-        from simple_agent.core.sandbox import parse_sandbox_path
+        from aegis_agent.core.sandbox import parse_sandbox_path
 
         target_dir, rel_path, error = parse_sandbox_path("temp:/cache.dat", self.sandbox)
 
@@ -329,7 +329,7 @@ class TestSandboxPathParsing:
 
     def test_cache_prefix(self):
         """测试 cache:/ 前缀"""
-        from simple_agent.core.sandbox import parse_sandbox_path
+        from aegis_agent.core.sandbox import parse_sandbox_path
 
         target_dir, rel_path, error = parse_sandbox_path("cache:/data.cache", self.sandbox)
 
@@ -339,7 +339,7 @@ class TestSandboxPathParsing:
 
     def test_logs_prefix(self):
         """测试 logs:/ 前缀"""
-        from simple_agent.core.sandbox import parse_sandbox_path
+        from aegis_agent.core.sandbox import parse_sandbox_path
 
         target_dir, rel_path, error = parse_sandbox_path("logs:/exec.log", self.sandbox)
 
@@ -349,7 +349,7 @@ class TestSandboxPathParsing:
 
     def test_input_prefix(self):
         """测试 input:/ 前缀"""
-        from simple_agent.core.sandbox import parse_sandbox_path
+        from aegis_agent.core.sandbox import parse_sandbox_path
 
         target_dir, rel_path, error = parse_sandbox_path("input:/data.txt", self.sandbox)
 
@@ -359,7 +359,7 @@ class TestSandboxPathParsing:
 
     def test_no_prefix_uses_output(self):
         """测试无前缀默认使用 output"""
-        from simple_agent.core.sandbox import parse_sandbox_path
+        from aegis_agent.core.sandbox import parse_sandbox_path
 
         target_dir, rel_path, error = parse_sandbox_path("default.txt", self.sandbox)
 
@@ -369,7 +369,7 @@ class TestSandboxPathParsing:
 
     def test_path_traversal_blocked(self):
         """测试路径遍历攻击阻止"""
-        from simple_agent.core.sandbox import parse_sandbox_path
+        from aegis_agent.core.sandbox import parse_sandbox_path
 
         # 尝试路径遍历
         target_dir, rel_path, error = parse_sandbox_path("output:/../../etc/passwd", self.sandbox)
@@ -386,7 +386,7 @@ class TestFileToolSandbox:
     def setup_method(self):
         """每个测试前创建临时目录"""
         self.test_dir = tempfile.mkdtemp(prefix="file_tool_test_")
-        from simple_agent.core.sandbox import SandboxManager
+        from aegis_agent.core.sandbox import SandboxManager
         self.sandbox_manager = SandboxManager(self.test_dir)
         self.sandbox = self.sandbox_manager.create_sandbox("file_tool_test")
 
@@ -397,12 +397,12 @@ class TestFileToolSandbox:
 
     def test_file_tool_with_sandbox_paths(self):
         """测试文件工具使用沙箱路径"""
-        from simple_agent.tools.file import set_sandbox_dir, set_output_dir, WriteFileTool, SAFE_WORKSPACE
-        from simple_agent.core.tool import ToolResult
+        from aegis_agent.tools.file import set_sandbox_dir, set_output_dir, WriteFileTool, SAFE_WORKSPACE
+        from aegis_agent.core.tool import ToolResult
 
         # 临时修改 SAFE_WORKSPACE 以允许测试
         original_workspace = WriteFileTool.__module__.split('.')[0]  # 获取模块名
-        import simple_agent.tools.file as file_module
+        import aegis_agent.tools.file as file_module
         original_safe = file_module.SAFE_WORKSPACE
         file_module.SAFE_WORKSPACE = str(self.sandbox.root)
 
@@ -432,7 +432,7 @@ class TestFileToolSandbox:
 
     def test_file_tool_path_traversal_blocked(self):
         """测试文件工具路径遍历阻止"""
-        from simple_agent.tools.file import set_sandbox_dir, WriteFileTool
+        from aegis_agent.tools.file import set_sandbox_dir, WriteFileTool
 
         set_sandbox_dir(str(self.sandbox.root))
 
@@ -450,7 +450,7 @@ class TestBashToolSandbox:
     def setup_method(self):
         """每个测试前创建临时目录"""
         self.test_dir = tempfile.mkdtemp(prefix="bash_tool_test_")
-        from simple_agent.core.sandbox import SandboxManager
+        from aegis_agent.core.sandbox import SandboxManager
         self.sandbox_manager = SandboxManager(self.test_dir)
         self.sandbox = self.sandbox_manager.create_sandbox("bash_tool_test")
 
@@ -461,13 +461,13 @@ class TestBashToolSandbox:
 
     def test_bash_tool_uses_sandbox_dir(self):
         """测试 Bash 工具使用沙箱目录"""
-        from simple_agent.tools.bash_tool import _execution_context
+        from aegis_agent.tools.bash_tool import _execution_context
 
         # 设置沙箱目录
         _execution_context.sandbox_dir = str(self.sandbox.root)
         _execution_context.output_dir = str(self.sandbox.output_dir)
 
-        from simple_agent.tools.bash_tool import BashTool
+        from aegis_agent.tools.bash_tool import BashTool
         tool = BashTool()
 
         # 在沙箱目录中执行命令
@@ -477,12 +477,12 @@ class TestBashToolSandbox:
 
     def test_bash_tool_cwd_override(self):
         """测试 Bash 工具 cwd 覆盖"""
-        from simple_agent.tools.bash_tool import _execution_context
+        from aegis_agent.tools.bash_tool import _execution_context
 
         # 设置沙箱目录
         _execution_context.sandbox_dir = str(self.sandbox.root)
 
-        from simple_agent.tools.bash_tool import BashTool
+        from aegis_agent.tools.bash_tool import BashTool
         tool = BashTool()
 
         # 使用自定义工作目录
@@ -498,7 +498,7 @@ class TestToolCallRecording:
     def setup_method(self):
         """每个测试前创建临时目录"""
         self.test_dir = tempfile.mkdtemp(prefix="tool_call_test_")
-        from simple_agent.core.sandbox import SandboxManager
+        from aegis_agent.core.sandbox import SandboxManager
         self.sandbox_manager = SandboxManager(self.test_dir)
         self.sandbox = self.sandbox_manager.create_sandbox("tool_call_test")
 
@@ -509,7 +509,7 @@ class TestToolCallRecording:
 
     def test_tool_call_record(self):
         """测试工具调用记录"""
-        from simple_agent.core.sandbox import ToolCallRecord, Manifest
+        from aegis_agent.core.sandbox import ToolCallRecord, Manifest
 
         record = ToolCallRecord(
             tool="BashTool",
@@ -527,7 +527,7 @@ class TestToolCallRecording:
 
     def test_manifest_to_dict(self):
         """测试清单字典转换"""
-        from simple_agent.core.sandbox import Manifest
+        from aegis_agent.core.sandbox import Manifest
 
         manifest = Manifest(
             task_id="test",

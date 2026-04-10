@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 import unittest
-from simple_agent.dev.debug import DebugTracer, TraceEventType, get_debug_summary
+from aegis_agent.dev.debug import DebugTracer, TraceEventType, get_debug_summary
 
 class TestVisualDebugging(unittest.TestCase):
     

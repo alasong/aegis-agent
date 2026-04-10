@@ -2,7 +2,7 @@
 Template Loader - Loads agent templates from YAML files
 
 Usage:
-    from simple_agent.templates.loader import (
+    from aegis_agent.templates.loader import (
         list_templates,
         load_template,
         get_template_path

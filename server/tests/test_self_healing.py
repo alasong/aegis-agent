@@ -20,7 +20,7 @@ class TestExceptionDiagnoser:
 
     def test_network_error_diagnosis(self):
         """测试网络错误诊断"""
-        from simple_agent.core.resilience.self_healing import ExceptionDiagnoser, ExceptionType
+        from aegis_agent.core.resilience.self_healing import ExceptionDiagnoser, ExceptionType
 
         diagnoser = ExceptionDiagnoser()
 
@@ -36,7 +36,7 @@ class TestExceptionDiagnoser:
 
     def test_timeout_error_diagnosis(self):
         """测试超时错误诊断"""
-        from simple_agent.core.resilience.self_healing import ExceptionDiagnoser, ExceptionType
+        from aegis_agent.core.resilience.self_healing import ExceptionDiagnoser, ExceptionType
 
         diagnoser = ExceptionDiagnoser()
 
@@ -50,7 +50,7 @@ class TestExceptionDiagnoser:
 
     def test_recovery_suggestions_generation(self):
         """测试恢复建议生成"""
-        from simple_agent.core.resilience.self_healing import ExceptionDiagnoser, ExceptionType
+        from aegis_agent.core.resilience.self_healing import ExceptionDiagnoser, ExceptionType
 
         diagnoser = ExceptionDiagnoser()
 
@@ -68,7 +68,7 @@ class TestRecoveryStrategy:
 
     def test_retry_strategy_for_timeout(self):
         """测试超时错误选择重试策略"""
-        from simple_agent.core.resilience.self_healing import (
+        from aegis_agent.core.resilience.self_healing import (
             SelfHealingCoordinator, ExceptionType, ExceptionReport, RecoveryStrategy
         )
 
@@ -91,7 +91,7 @@ class TestRecoveryStrategy:
 
     def test_regenerate_strategy_for_crash(self):
         """测试崩溃错误选择重新生成策略"""
-        from simple_agent.core.resilience.self_healing import (
+        from aegis_agent.core.resilience.self_healing import (
             SelfHealingCoordinator, ExceptionType, ExceptionReport, RecoveryStrategy
         )
 
@@ -116,8 +116,8 @@ class TestAgentRegenerator:
 
     def test_clone_agent(self):
         """测试克隆 Agent"""
-        from simple_agent.core.resilience.self_healing import AgentRegenerator
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.resilience.self_healing import AgentRegenerator
+        from aegis_agent.core.agent import Agent
 
         regenerator = AgentRegenerator()
 
@@ -139,8 +139,8 @@ class TestAgentRegenerator:
 
     def test_regenerate_with_adjusted_config(self):
         """测试调整配置后重新生成"""
-        from simple_agent.core.resilience.self_healing import AgentRegenerator
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.resilience.self_healing import AgentRegenerator
+        from aegis_agent.core.agent import Agent
 
         regenerator = AgentRegenerator()
 
@@ -159,8 +159,8 @@ class TestAgentRegenerator:
 
     def test_switch_to_backup_agent(self):
         """测试切换到备用 Agent"""
-        from simple_agent.core.resilience.self_healing import AgentRegenerator
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.resilience.self_healing import AgentRegenerator
+        from aegis_agent.core.agent import Agent
 
         regenerator = AgentRegenerator()
 
@@ -184,8 +184,8 @@ class TestTaskResumer:
 
     def test_save_and_load_checkpoint(self, tmp_path):
         """测试保存和加载断点"""
-        from simple_agent.core.resilience.self_healing import TaskResumer, ExecutionCheckpoint
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.resilience.self_healing import TaskResumer, ExecutionCheckpoint
+        from aegis_agent.core.agent import Agent
 
         checkpoint_dir = str(tmp_path / "checkpoints")
         resumer = TaskResumer(checkpoint_dir=checkpoint_dir)
@@ -212,8 +212,8 @@ class TestTaskResumer:
 
     def test_clear_checkpoint(self, tmp_path):
         """测试清除断点"""
-        from simple_agent.core.resilience.self_healing import TaskResumer
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.resilience.self_healing import TaskResumer
+        from aegis_agent.core.agent import Agent
 
         checkpoint_dir = str(tmp_path / "checkpoints")
         resumer = TaskResumer(checkpoint_dir=checkpoint_dir)
@@ -241,10 +241,10 @@ class TestSelfHealingCoordinator:
 
     def test_handle_exception_flow(self):
         """测试异常处理流程"""
-        from simple_agent.core.resilience.self_healing import (
+        from aegis_agent.core.resilience.self_healing import (
             SelfHealingCoordinator, ExceptionType, ExceptionReport
         )
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.agent import Agent
 
         coordinator = SelfHealingCoordinator()
         agent = Agent(name="TestAgent")
@@ -265,8 +265,8 @@ class TestSelfHealingCoordinator:
 
     def test_recovery_with_multiple_failures(self):
         """测试多次失败后的恢复"""
-        from simple_agent.core.resilience.self_healing import SelfHealingCoordinator
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.resilience.self_healing import SelfHealingCoordinator
+        from aegis_agent.core.agent import Agent
 
         coordinator = SelfHealingCoordinator()
         agent = Agent(name="Developer", max_iterations=5)
@@ -289,8 +289,8 @@ class TestSelfHealingIntegration:
 
     def test_agent_with_self_healing_enabled(self):
         """测试启用自愈能力的 Agent"""
-        from simple_agent.core.agent import Agent
-        from simple_agent.core.tool import ToolResult
+        from aegis_agent.core.agent import Agent
+        from aegis_agent.core.tool import ToolResult
 
         # 创建一个简单的 Mock 工具
         class MockTool:
@@ -326,8 +326,8 @@ class TestCheckpointPersistence:
 
     def test_checkpoint_file_format(self, tmp_path):
         """测试断点文件格式"""
-        from simple_agent.core.resilience.self_healing import TaskResumer
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.resilience.self_healing import TaskResumer
+        from aegis_agent.core.agent import Agent
         import json
 
         checkpoint_dir = str(tmp_path / "checkpoints")

@@ -80,7 +80,7 @@ class AgentTester:
     def test_tools_loading(self) -> TestResult:
         """测试 3: 工具加载"""
         try:
-            from simple_agent.core.resource import repo
+            from aegis_agent.core.resource import repo
             import tools  # noqa: F401
             
             all_tools = repo.list_tools()
@@ -142,7 +142,7 @@ class AgentTester:
     def test_cli_agent_websearch(self) -> TestResult:
         """测试 5: CLI Agent WebSearchTool 集成"""
         try:
-            from simple_agent.core.resource import repo
+            from aegis_agent.core.resource import repo
             import tools  # noqa: F401
             
             cli_config_path = self.builtin_agents_dir / "cli.yaml"
@@ -166,7 +166,7 @@ class AgentTester:
         """测试 6: Agent 实例创建"""
         try:
             from builtin_agents import create_builtin_agent
-            from simple_agent.core.llm import OpenAILLM
+            from aegis_agent.core.llm import OpenAILLM
             
             llm = OpenAILLM()
             test_agents = ['cli', 'developer', 'planner']

@@ -3,9 +3,9 @@
 """
 import asyncio
 import sys
-sys.path.insert(0, '/home/song/simple-agent')
+sys.path.insert(0, '/home/song/aegis-agent')
 
-from simple_agent.swarm.scaling import ScalingMetrics, AgentFactory, DynamicScaling, AutoScalingOrchestrator
+from aegis_agent.swarm.scaling import ScalingMetrics, AgentFactory, DynamicScaling, AutoScalingOrchestrator
 
 
 class MockAgent:
@@ -123,7 +123,7 @@ async def test_dynamic_scaling():
     initial_count = len(orchestrator.agent_pool)
     
     # 手动扩展
-    from simple_agent.swarm.scaling import ScalingMetrics
+    from aegis_agent.swarm.scaling import ScalingMetrics
     metrics = ScalingMetrics(
         avg_wait_time=70,
         idle_ratio=0.1,
@@ -151,7 +151,7 @@ async def test_dynamic_scaling():
 
 async def test_auto_scaling_orchestrator():
     """测试自动扩展 Orchestrator"""
-    from simple_agent.swarm.orchestrator import SwarmOrchestrator
+    from aegis_agent.swarm.orchestrator import SwarmOrchestrator
     
     agents = [MockAgent(f"A{i}") for i in range(2)]
     orchestrator = SwarmOrchestrator(agent_pool=agents, verbose=False)
@@ -190,7 +190,7 @@ async def test_scaling_callbacks():
     scaling.on_scale_down(on_down)
     
     # 触发扩展
-    from simple_agent.swarm.scaling import ScalingMetrics
+    from aegis_agent.swarm.scaling import ScalingMetrics
     await scaling._scale_up(ScalingMetrics(bottleneck_skill="coding"))
     await scaling._scale_down(ScalingMetrics(
         idle_ratio=0.9,

@@ -4,7 +4,7 @@ Tests for unified task types module
 
 import pytest
 import time
-from simple_agent.core.task_types import (
+from aegis_agent.core.task_types import (
     Task,
     TaskStatus,
     TaskPriority,

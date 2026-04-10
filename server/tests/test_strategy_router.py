@@ -13,7 +13,7 @@ import asyncio
 from typing import List, Any
 
 # 导入被测试的模块
-from simple_agent.core.strategy_router import (
+from aegis_agent.core.strategy_router import (
     StrategyRouter,
     Strategy,
     StrategyResult,
@@ -21,7 +21,7 @@ from simple_agent.core.strategy_router import (
     ComplexityEstimator,
     create_router
 )
-from simple_agent.core.llm import OpenAILLM
+from aegis_agent.core.llm import OpenAILLM
 
 
 # ==================== Mock Agent ====================

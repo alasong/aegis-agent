@@ -1,4 +1,4 @@
-# Simple Agent 开发指南
+# Aegis Agent 开发指南
 
 ## 1. 代码开发流程
 
@@ -51,7 +51,7 @@ Agent 是**逐步写入**文件的，每次迭代可能写入一个文件：
 ### 1.3 Swarm 多文件开发
 
 ```python
-from simple_agent.swarm import SwarmOrchestrator, Task
+from aegis_agent.swarm import SwarmOrchestrator, Task
 
 tasks = [
     Task(id="1", description="创建 models/user.py"),
@@ -92,15 +92,15 @@ max_iterations: 20
 
 加载:
 ```python
-from simple_agent.builtin_agents import load_agent
+from aegis_agent.builtin_agents import load_agent
 agent = load_agent("configs/my_agent.yaml")
 ```
 
 ### 2.2 代码方式
 
 ```python
-from simple_agent.core import Agent, OpenAILLM
-from simple_agent.tools import ReadFileTool, WriteFileTool
+from aegis_agent.core import Agent, OpenAILLM
+from aegis_agent.tools import ReadFileTool, WriteFileTool
 
 llm = OpenAILLM()
 agent = Agent(
@@ -119,7 +119,7 @@ agent = Agent(
 ### 3.1 继承 BaseTool
 
 ```python
-from simple_agent.core import BaseTool, ToolResult
+from aegis_agent.core import BaseTool, ToolResult
 from dataclasses import dataclass
 
 @dataclass
@@ -145,7 +145,7 @@ class MyCustomTool(BaseTool):
 ### 3.2 注册工具
 
 ```python
-from simple_agent.core import ToolRegistry
+from aegis_agent.core import ToolRegistry
 
 registry = ToolRegistry()
 registry.register(MyCustomTool)
@@ -161,7 +161,7 @@ agent = Agent(tools=[MyCustomTool(), ...])
 ### 4.1 启用调试模式
 
 ```python
-from simple_agent.core import enable_debug
+from aegis_agent.core import enable_debug
 
 enable_debug(verbose=True)
 ```
@@ -176,7 +176,7 @@ result = agent.run("任务", verbose=True, debug=True)
 ### 4.3 获取执行统计
 
 ```python
-from simple_agent.core import tracker
+from aegis_agent.core import tracker
 
 stats = tracker.get_agent_stats()
 print(f"执行次数：{stats['total_executions']}")
@@ -223,7 +223,7 @@ python cli.py
 
 ```python
 import pytest
-from simple_agent.core import Agent, OpenAILLM
+from aegis_agent.core import Agent, OpenAILLM
 
 class TestMyAgent:
     def test_simple_task(self):
@@ -244,7 +244,7 @@ class TestMyAgent:
 ### 6.1 目录结构
 
 ```
-simple-agent/
+aegis-agent/
 ├── output/
 │   ├── cli/          # CLI 任务输出
 │   │   ├── task_001/
@@ -306,7 +306,7 @@ def get_agent(name: str):
 ### 7.3 增量保存
 
 ```python
-from simple_agent.core.self_healing import SelfHealingCoordinator
+from aegis_agent.core.self_healing import SelfHealingCoordinator
 
 coordinator = SelfHealingCoordinator()
 

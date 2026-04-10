@@ -27,14 +27,14 @@ class TestCircuitBreaker:
 
     def test_circuit_breaker_initial_state(self):
         """测试熔断器初始状态为关闭"""
-        from simple_agent.core.resilience.self_healing import CircuitBreaker
+        from aegis_agent.core.resilience.self_healing import CircuitBreaker
 
         cb = CircuitBreaker()
         assert cb.can_execute("TestTool") is True
 
     def test_circuit_breaker_opens_after_failures(self):
         """测试连续失败后熔断"""
-        from simple_agent.core.resilience.self_healing import (
+        from aegis_agent.core.resilience.self_healing import (
             CircuitBreaker,
             CircuitState,
         )
@@ -51,7 +51,7 @@ class TestCircuitBreaker:
 
     def test_circuit_breaker_half_open_after_timeout(self):
         """测试超时后进入半开状态"""
-        from simple_agent.core.resilience.self_healing import CircuitBreaker, CircuitBreakerConfig
+        from aegis_agent.core.resilience.self_healing import CircuitBreaker, CircuitBreakerConfig
 
         # 配置短超时
         config = CircuitBreakerConfig(
@@ -73,7 +73,7 @@ class TestCircuitBreaker:
 
     def test_circuit_breaker_closes_after_successes(self):
         """测试半开状态成功后恢复"""
-        from simple_agent.core.resilience.self_healing import CircuitBreaker, CircuitBreakerConfig
+        from aegis_agent.core.resilience.self_healing import CircuitBreaker, CircuitBreakerConfig
 
         config = CircuitBreakerConfig(
             failure_threshold=2, success_threshold=2, timeout_seconds=0.1
@@ -97,7 +97,7 @@ class TestCircuitBreaker:
 
     def test_circuit_breaker_excluded_errors(self):
         """测试排除的错误类型不触发熔断"""
-        from simple_agent.core.resilience.self_healing import CircuitBreaker, CircuitBreakerConfig
+        from aegis_agent.core.resilience.self_healing import CircuitBreaker, CircuitBreakerConfig
 
         config = CircuitBreakerConfig(excluded_errors=["persistence"])
         cb = CircuitBreaker(config=config)
@@ -118,7 +118,7 @@ class TestFallbackProvider:
 
     def test_web_search_fallback(self):
         """测试 Web 搜索降级"""
-        from simple_agent.core.resilience.self_healing import FallbackProvider
+        from aegis_agent.core.resilience.self_healing import FallbackProvider
 
         provider = FallbackProvider()
         result = provider.execute_fallback(
@@ -131,7 +131,7 @@ class TestFallbackProvider:
 
     def test_stock_data_fallback(self):
         """测试股票数据降级"""
-        from simple_agent.core.resilience.self_healing import FallbackProvider
+        from aegis_agent.core.resilience.self_healing import FallbackProvider
 
         provider = FallbackProvider()
         result = provider.execute_fallback(
@@ -144,7 +144,7 @@ class TestFallbackProvider:
 
     def test_fallback_with_cache(self):
         """测试缓存降级"""
-        from simple_agent.core.resilience.self_healing import FallbackProvider
+        from aegis_agent.core.resilience.self_healing import FallbackProvider
 
         provider = FallbackProvider()
         provider.add_cache("http:test.com", "缓存内容")
@@ -157,7 +157,7 @@ class TestFallbackProvider:
 
     def test_fallback_no_strategy(self):
         """测试无降级策略"""
-        from simple_agent.core.resilience.self_healing import FallbackProvider
+        from aegis_agent.core.resilience.self_healing import FallbackProvider
 
         provider = FallbackProvider()
         result = provider.execute_fallback("UnknownTool", {}, "错误")
@@ -174,7 +174,7 @@ class TestMemoryCompactor:
 
     def test_should_compact(self):
         """测试是否需要压缩判断"""
-        from simple_agent.core.resilience.self_healing import MemoryCompactor
+        from aegis_agent.core.resilience.self_healing import MemoryCompactor
 
         compactor = MemoryCompactor(max_messages=10)
 
@@ -188,7 +188,7 @@ class TestMemoryCompactor:
 
     def test_compact_preserves_system_message(self):
         """测试压缩保留系统消息"""
-        from simple_agent.core.resilience.self_healing import MemoryCompactor
+        from aegis_agent.core.resilience.self_healing import MemoryCompactor
 
         compactor = MemoryCompactor(max_messages=5, recent_messages=2)
 
@@ -210,7 +210,7 @@ class TestMemoryCompactor:
 
     def test_compact_keeps_recent_messages(self):
         """测试压缩保留近期消息"""
-        from simple_agent.core.resilience.self_healing import MemoryCompactor
+        from aegis_agent.core.resilience.self_healing import MemoryCompactor
 
         compactor = MemoryCompactor(max_messages=5, recent_messages=3)
 
@@ -238,7 +238,7 @@ class TestAgentPool:
 
     def test_agent_pool_warmup(self):
         """测试 Agent 池预热"""
-        from simple_agent.core.resilience.self_healing import AgentPool
+        from aegis_agent.core.resilience.self_healing import AgentPool
 
         pool = AgentPool(pool_size=5)
         pool.warmup(["Planner", "Developer"])
@@ -248,7 +248,7 @@ class TestAgentPool:
 
     def test_agent_pool_get(self):
         """测试获取 Agent"""
-        from simple_agent.core.resilience.self_healing import AgentPool
+        from aegis_agent.core.resilience.self_healing import AgentPool
 
         pool = AgentPool(pool_size=5)
 
@@ -262,7 +262,7 @@ class TestAgentPool:
 
     def test_agent_pool_dynamic_creation(self):
         """测试动态创建 Agent"""
-        from simple_agent.core.resilience.self_healing import AgentPool
+        from aegis_agent.core.resilience.self_healing import AgentPool
 
         pool = AgentPool(pool_size=5)
 
@@ -272,7 +272,7 @@ class TestAgentPool:
 
     def test_agent_pool_lru_eviction(self):
         """测试 LRU 淘汰"""
-        from simple_agent.core.resilience.self_healing import AgentPool
+        from aegis_agent.core.resilience.self_healing import AgentPool
 
         pool = AgentPool(pool_size=2)
 
@@ -291,7 +291,7 @@ class TestIncrementalCheckpoint:
 
     def test_save_increment(self, tmp_path):
         """测试保存增量"""
-        from simple_agent.core.resilience.self_healing import IncrementalCheckpointManager
+        from aegis_agent.core.resilience.self_healing import IncrementalCheckpointManager
 
         manager = IncrementalCheckpointManager(checkpoint_dir=str(tmp_path))
 
@@ -303,7 +303,7 @@ class TestIncrementalCheckpoint:
 
     def test_load_state(self, tmp_path):
         """测试加载状态"""
-        from simple_agent.core.resilience.self_healing import IncrementalCheckpointManager
+        from aegis_agent.core.resilience.self_healing import IncrementalCheckpointManager
 
         manager = IncrementalCheckpointManager(checkpoint_dir=str(tmp_path))
 
@@ -320,7 +320,7 @@ class TestIncrementalCheckpoint:
 
     def test_merge_to_snapshot(self, tmp_path):
         """测试合并到快照"""
-        from simple_agent.core.resilience.self_healing import IncrementalCheckpointManager
+        from aegis_agent.core.resilience.self_healing import IncrementalCheckpointManager
 
         # 配置小合并间隔
         manager = IncrementalCheckpointManager(
@@ -337,7 +337,7 @@ class TestIncrementalCheckpoint:
 
     def test_clear_state(self, tmp_path):
         """测试清除状态"""
-        from simple_agent.core.resilience.self_healing import IncrementalCheckpointManager
+        from aegis_agent.core.resilience.self_healing import IncrementalCheckpointManager
 
         manager = IncrementalCheckpointManager(checkpoint_dir=str(tmp_path))
 
@@ -356,7 +356,7 @@ class TestGracefulDegradation:
 
     def test_initial_config(self):
         """测试初始配置"""
-        from simple_agent.core.resilience.self_healing import GracefulDegradation
+        from aegis_agent.core.resilience.self_healing import GracefulDegradation
 
         gd = GracefulDegradation()
         config = gd.get_config()
@@ -366,7 +366,7 @@ class TestGracefulDegradation:
 
     def test_degrade(self):
         """测试降级"""
-        from simple_agent.core.resilience.self_healing import GracefulDegradation
+        from aegis_agent.core.resilience.self_healing import GracefulDegradation
 
         gd = GracefulDegradation()
         old_level = gd.current_level
@@ -379,7 +379,7 @@ class TestGracefulDegradation:
 
     def test_recover(self):
         """测试恢复"""
-        from simple_agent.core.resilience.self_healing import GracefulDegradation
+        from aegis_agent.core.resilience.self_healing import GracefulDegradation
 
         gd = GracefulDegradation()
         gd.degrade(reason="测试 1")
@@ -392,7 +392,7 @@ class TestGracefulDegradation:
 
     def test_should_degrade_metrics(self):
         """测试基于指标的降级判断"""
-        from simple_agent.core.resilience.self_healing import GracefulDegradation
+        from aegis_agent.core.resilience.self_healing import GracefulDegradation
 
         gd = GracefulDegradation()
 
@@ -406,8 +406,8 @@ class TestGracefulDegradation:
 
     def test_apply_to_agent(self):
         """测试应用配置到 Agent"""
-        from simple_agent.core.resilience.self_healing import GracefulDegradation
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.resilience.self_healing import GracefulDegradation
+        from aegis_agent.core.agent import Agent
 
         gd = GracefulDegradation()
         agent = Agent(name="TestAgent", max_iterations=15)
@@ -426,7 +426,7 @@ class TestSelfHealingIntegration:
 
     def test_circuit_breaker_with_fallback(self):
         """测试熔断器与降级联动"""
-        from simple_agent.core.resilience.self_healing import CircuitBreaker, FallbackProvider
+        from aegis_agent.core.resilience.self_healing import CircuitBreaker, FallbackProvider
 
         cb = CircuitBreaker()
         provider = FallbackProvider()
@@ -445,7 +445,7 @@ class TestSelfHealingIntegration:
 
     def test_memory_compact_with_incremental_checkpoint(self):
         """测试记忆压缩与增量检查点联动"""
-        from simple_agent.core.resilience.self_healing import MemoryCompactor, IncrementalCheckpointManager
+        from aegis_agent.core.resilience.self_healing import MemoryCompactor, IncrementalCheckpointManager
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -466,7 +466,7 @@ class TestSelfHealingIntegration:
 
     def test_coordinator_status(self):
         """测试协调器状态"""
-        from simple_agent.core.resilience.self_healing import SelfHealingCoordinator
+        from aegis_agent.core.resilience.self_healing import SelfHealingCoordinator
 
         coordinator = SelfHealingCoordinator()
 

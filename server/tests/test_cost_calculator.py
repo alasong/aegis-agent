@@ -1,4 +1,4 @@
-from simple_agent.core.cost_tracking.cost_calculator import CostCalculator, create_default_calculator
+from aegis_agent.core.cost_tracking.cost_calculator import CostCalculator, create_default_calculator
 
 
 def test_create_cost_calculator_with_default_configuration():

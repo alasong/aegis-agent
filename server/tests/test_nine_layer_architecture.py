@@ -9,7 +9,7 @@ sys.path.insert(
     0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
 
-from simple_agent.core.nine_layer import (
+from aegis_agent.core.nine_layer import (
     CoreInstructions,
     ToolDefinitions,
     SkillsRegistry,
@@ -108,7 +108,7 @@ def test_layer_7_workspace_files():
     with tempfile.TemporaryDirectory() as tmpdir:
         workspace = WorkspaceFiles(tmpdir)
         identity = workspace.load_identity()
-        assert "Agent Identity" in identity or "SimpleAgent" in identity
+        assert "Agent Identity" in identity or "AegisAgent" in identity
         agents = workspace.load_agents()
         assert "Available Agents" in agents or "developer" in agents
     print("✓ Layer 7 passed")

@@ -53,7 +53,7 @@ jobs:
             tests/test_swarm_integration.py \
             -v \
             --tb=short \
-            --cov=simple_agent \
+            --cov=aegis_agent \
             --cov-report=xml \
             --cov-report=term-missing
 

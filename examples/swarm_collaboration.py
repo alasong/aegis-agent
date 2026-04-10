@@ -1,7 +1,7 @@
 """
 Swarm Collaboration Demo - 群体智能协作演示
 
-Demonstrates multi-agent swarm orchestration with SimpleAgent:
+Demonstrates multi-agent swarm orchestration with AegisAgent:
 
 - 3 specialized agents (Developer, Tester, Reviewer) working together
 - SwarmOrchestrator for complex task coordination
@@ -26,12 +26,12 @@ import time
 # Ensure the server package is importable
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "server"))
 
-from simple_agent.core.agent import Agent
-from simple_agent.core.llm import OpenAILLM
-from simple_agent.core.tool import BaseTool, ToolResult, ToolRegistry
-from simple_agent.swarm.orchestrator import SwarmOrchestrator, SwarmOrchestratorBuilder
-from simple_agent.swarm.task_scheduler import Task, TaskStatus
-from simple_agent.swarm.task_decomposer import MultiLevelTaskDecomposer
+from aegis_agent.core.agent import Agent
+from aegis_agent.core.llm import OpenAILLM
+from aegis_agent.core.tool import BaseTool, ToolResult, ToolRegistry
+from aegis_agent.swarm.orchestrator import SwarmOrchestrator, SwarmOrchestratorBuilder
+from aegis_agent.swarm.task_scheduler import Task, TaskStatus
+from aegis_agent.swarm.task_decomposer import MultiLevelTaskDecomposer
 
 
 # ======================================================================
@@ -434,7 +434,7 @@ def print_final_summary():
 
 
 def main():
-    print_header("SimpleAgent - Swarm Collaboration Demo")
+    print_header("AegisAgent - Swarm Collaboration Demo")
     print("\nThis demo showcases multi-agent swarm orchestration with")
     print("task decomposition, parallel execution, and coordination.")
 

@@ -9,7 +9,7 @@ import tempfile
 import os
 from pathlib import Path
 
-from simple_agent.extensions import (
+from aegis_agent.extensions import (
     Extension,
     ExtensionConfig,
     ExtensionManager,
@@ -83,7 +83,7 @@ class TestRuntimeLoading:
         # Create extension file
         ext_file = tmp_path / "dynamic_ext.py"
         ext_file.write_text("""
-from simple_agent.extensions import Extension
+from aegis_agent.extensions import Extension
 
 class DynamicExt(Extension):
     @property
@@ -114,7 +114,7 @@ class DynamicExt(Extension):
         """Test loading single extension file."""
         ext_file = tmp_path / "single_ext.py"
         ext_file.write_text("""
-from simple_agent.extensions import Extension
+from aegis_agent.extensions import Extension
 
 class SingleExt(Extension):
     @property
@@ -142,7 +142,7 @@ class SingleExt(Extension):
         """Test loading with custom config."""
         ext_file = tmp_path / "config_ext.py"
         ext_file.write_text("""
-from simple_agent.extensions import Extension
+from aegis_agent.extensions import Extension
 
 class ConfigExt(Extension):
     @property
@@ -418,7 +418,7 @@ class TestRuntimeReload:
         """Test reloading an extension."""
         ext_file = tmp_path / "reload_ext.py"
         ext_file.write_text("""
-from simple_agent.extensions import Extension
+from aegis_agent.extensions import Extension
 
 class ReloadExt(Extension):
     @property
@@ -452,7 +452,7 @@ class ReloadExt(Extension):
         """Test reloading all extensions."""
         ext1 = tmp_path / "ext1.py"
         ext1.write_text("""
-from simple_agent.extensions import Extension
+from aegis_agent.extensions import Extension
 class Ext1(Extension):
     @property
     def name(self): return "ext1"
@@ -464,7 +464,7 @@ class Ext1(Extension):
 
         ext2 = tmp_path / "ext2.py"
         ext2.write_text("""
-from simple_agent.extensions import Extension
+from aegis_agent.extensions import Extension
 class Ext2(Extension):
     @property
     def name(self): return "ext2"
@@ -500,8 +500,8 @@ class TestGlobalManager:
 
     def test_global_register_load(self):
         """Test using global manager."""
-        from simple_agent.extensions import get_extension_manager, Extension
-        from simple_agent.extensions import ExtensionManager
+        from aegis_agent.extensions import get_extension_manager, Extension
+        from aegis_agent.extensions import ExtensionManager
 
         class GlobalExt(Extension):
             @property
@@ -626,7 +626,7 @@ class TestRuntimeIntegration:
         # Create extension file
         ext_file = tmp_path / "lifecycle_ext.py"
         ext_file.write_text("""
-from simple_agent.extensions import Extension
+from aegis_agent.extensions import Extension
 
 class LifecycleExt(Extension):
     def __init__(self, config=None):
@@ -683,7 +683,7 @@ class LifecycleExt(Extension):
         """Test managing different extension types."""
         # Create multiple extension types
         (tmp_path / "ext_a.py").write_text("""
-from simple_agent.extensions import Extension
+from aegis_agent.extensions import Extension
 class ExtA(Extension):
     @property
     def name(self): return "ext_a"
@@ -694,7 +694,7 @@ class ExtA(Extension):
 """)
 
         (tmp_path / "ext_b.py").write_text("""
-from simple_agent.extensions import Extension
+from aegis_agent.extensions import Extension
 class ExtB(Extension):
     @property
     def name(self): return "ext_b"

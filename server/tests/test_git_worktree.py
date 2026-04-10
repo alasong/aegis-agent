@@ -9,7 +9,7 @@ import subprocess
 import pytest
 from datetime import datetime
 
-from simple_agent.dev.git_worktree import (
+from aegis_agent.dev.git_worktree import (
     GitWorktreeManager,
     WorktreeInfo,
     get_worktree_manager,

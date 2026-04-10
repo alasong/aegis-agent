@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Get up and running with Simple Agent in under 5 minutes.
+Get up and running with Aegis Agent in under 5 minutes.
 
 ## Prerequisites
 
@@ -13,8 +13,8 @@ Get up and running with Simple Agent in under 5 minutes.
 ### From Source (Recommended for Development)
 
 ```bash
-git clone https://github.com/song/simple-agent.git
-cd simple-agent/server
+git clone https://github.com/song/aegis-agent.git
+cd aegis-agent/server
 pip install -e .
 ```
 
@@ -26,7 +26,7 @@ pip install -e ".[dev]"
 
 ## Configuration
 
-Set your LLM API credentials. Simple Agent uses the OpenAI SDK, so it works with any OpenAI-compatible API provider.
+Set your LLM API credentials. Aegis Agent uses the OpenAI SDK, so it works with any OpenAI-compatible API provider.
 
 ### Option 1: Environment Variables
 
@@ -51,7 +51,7 @@ llm:
 Five lines to get started:
 
 ```python
-from simple_agent.core.factory import create_agent
+from aegis_agent.core.factory import create_agent
 
 # Create a developer agent
 agent = create_agent("developer")
@@ -63,10 +63,10 @@ print(result)
 
 ## Strategy Routing
 
-Simple Agent automatically selects the best execution strategy based on task complexity. You can inspect the routing decision:
+Aegis Agent automatically selects the best execution strategy based on task complexity. You can inspect the routing decision:
 
 ```python
-from simple_agent.core.strategy_router import create_router
+from aegis_agent.core.strategy_router import create_router
 import asyncio
 
 router = create_router()
@@ -98,7 +98,7 @@ Multi-agent collaboration for complex tasks:
 
 ```python
 import asyncio
-from simple_agent.swarm.orchestrator import SwarmOrchestratorBuilder
+from aegis_agent.swarm.orchestrator import SwarmOrchestratorBuilder
 
 # Build orchestrator with builder pattern
 swarm = (SwarmOrchestratorBuilder()
@@ -122,7 +122,7 @@ asyncio.run(main())
 Run independent tasks in parallel:
 
 ```python
-from simple_agent.swarm import ParallelWorkflow
+from aegis_agent.swarm import ParallelWorkflow
 
 workflow = ParallelWorkflow(max_concurrent=3)
 results = await workflow.execute([
@@ -137,7 +137,7 @@ results = await workflow.execute([
 Agents recover from errors automatically:
 
 ```python
-from simple_agent.core.factory import create_agent
+from aegis_agent.core.factory import create_agent
 
 agent = create_agent("developer", enable_self_healing=True)
 
@@ -183,7 +183,7 @@ Access the API:
 
 ## Architecture Overview
 
-Simple Agent has a three-layer architecture:
+Aegis Agent has a three-layer architecture:
 
 ```
 CLI / API (Interface Layer)

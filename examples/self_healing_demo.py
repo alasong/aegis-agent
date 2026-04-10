@@ -1,7 +1,7 @@
 """
 Self-Healing Demo - 自愈恢复演示
 
-Demonstrates SimpleAgent's self-healing recovery system. Shows how
+Demonstrates AegisAgent's self-healing recovery system. Shows how
 the agent automatically recovers from failures using:
 
 - RETRY strategy: Retry the failed operation
@@ -26,7 +26,7 @@ import time
 # Ensure the server package is importable
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "server"))
 
-from simple_agent.core.resilience.self_healing import (
+from aegis_agent.core.resilience.self_healing import (
     SelfHealingCoordinator,
     ExceptionDiagnoser,
     AgentRegenerator,
@@ -39,10 +39,10 @@ from simple_agent.core.resilience.self_healing import (
     RecoveryStrategy,
     ExceptionType,
 )
-from simple_agent.core.agent import Agent
-from simple_agent.core.llm import OpenAILLM
-from simple_agent.core.tool import BaseTool, ToolResult
-from simple_agent.core.memory import Memory
+from aegis_agent.core.agent import Agent
+from aegis_agent.core.llm import OpenAILLM
+from aegis_agent.core.tool import BaseTool, ToolResult
+from aegis_agent.core.memory import Memory
 
 
 # ======================================================================
@@ -434,9 +434,9 @@ def demo_retry_recovery(logger: RecoveryLogger):
 
 def main():
     print("=" * 60)
-    print("  SimpleAgent - Self-Healing Recovery Demo")
+    print("  AegisAgent - Self-Healing Recovery Demo")
     print("=" * 60)
-    print("\nThis demo showcases SimpleAgent's built-in self-healing")
+    print("\nThis demo showcases AegisAgent's built-in self-healing")
     print("capabilities for automatic failure recovery.")
 
     logger = RecoveryLogger()

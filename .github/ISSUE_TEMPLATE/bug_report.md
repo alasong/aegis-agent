@@ -60,7 +60,7 @@ body:
     id: package-version
     attributes:
       label: Package Version
-      description: Which version of simple-agent are you using?
+      description: Which version of aegis-agent are you using?
       placeholder: e.g., 1.0.0
     validations:
       required: true

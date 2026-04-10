@@ -4,7 +4,7 @@ User-Document Agent Generator - Generate Agent configurations from natural langu
 Allows users to create custom agents by describing them in natural language.
 
 Usage:
-    from simple_agent.user_doc_agent import generate_agent_from_doc
+    from aegis_agent.user_doc_agent import generate_agent_from_doc
 
     doc = '''You are a Python code review expert. Check code quality, security, performance.'''
 

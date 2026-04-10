@@ -1,4 +1,4 @@
-# Simple Agent 快速开始
+# Aegis Agent 快速开始
 
 ## 1. 安装
 
@@ -6,7 +6,7 @@
 
 ```bash
 git clone <repository-url>
-cd simple-agent
+cd aegis-agent
 ```
 
 ### 1.2 创建虚拟环境
@@ -113,7 +113,7 @@ python cli.py "任务描述" --debug
 ### 4.1 基本 Agent
 
 ```python
-from simple_agent.core import Agent, OpenAILLM, create_agent
+from aegis_agent.core import Agent, OpenAILLM, create_agent
 
 # 方式 1：使用 create_agent
 agent = create_agent("你是一个 Python 开发专家")
@@ -133,8 +133,8 @@ result = agent.run("任务描述")
 
 ```python
 import asyncio
-from simple_agent.swarm import SwarmOrchestrator
-from simple_agent.core import create_agent
+from aegis_agent.swarm import SwarmOrchestrator
+from aegis_agent.core import create_agent
 
 # 创建 Agent 池
 agents = [
@@ -161,7 +161,7 @@ asyncio.run(main())
 ### 4.3 定义任务依赖
 
 ```python
-from simple_agent.swarm import SwarmOrchestrator, Task
+from aegis_agent.swarm import SwarmOrchestrator, Task
 
 tasks = [
     Task(id="1", description="设计数据库模型"),
@@ -182,7 +182,7 @@ result = await orchestrator.solve("开发项目")
 ### 5.1 目录结构
 
 ```
-simple-agent/
+aegis-agent/
 ├── output/
 │   ├── cli/          # CLI 任务输出
 │   ├── swarm/        # Swarm 任务输出

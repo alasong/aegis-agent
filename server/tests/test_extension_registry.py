@@ -6,7 +6,7 @@ Tests for the ExtensionRegistry class.
 
 import pytest
 
-from simple_agent.extensions import (
+from aegis_agent.extensions import (
     Extension,
     ExtensionConfig,
     ExtensionRegistry,

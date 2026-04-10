@@ -4,18 +4,18 @@
 
 import pytest
 import time
-from simple_agent.core.agent_pool import (
+from aegis_agent.core.agent_pool import (
     StatelessAgentPool,
     ContextTemplatePool,
     ParallelAgentExecutor,
 )
-from simple_agent.core.context_space import (
+from aegis_agent.core.context_space import (
     AgentContext,
     AgentConfig,
     SessionContext,
     MemoryMode,
 )
-from simple_agent.core.stateless_agent import StatelessAgent
+from aegis_agent.core.stateless_agent import StatelessAgent
 
 
 class TestStatelessAgentPool:

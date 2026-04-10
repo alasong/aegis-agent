@@ -1,4 +1,4 @@
-from simple_agent.core.cache.task_decision_cache import TaskDecisionCache, create_default_cache
+from aegis_agent.core.cache.task_decision_cache import TaskDecisionCache, create_default_cache
 
 
 def test_create_cache_with_default_configuration():

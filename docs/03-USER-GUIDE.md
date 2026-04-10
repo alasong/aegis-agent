@@ -1,4 +1,4 @@
-# Simple Agent 使用指南
+# Aegis Agent 使用指南
 
 ## 1. Swarm 群体智能
 
@@ -6,8 +6,8 @@
 
 ```python
 import asyncio
-from simple_agent.swarm import SwarmOrchestrator
-from simple_agent.core import create_agent
+from aegis_agent.swarm import SwarmOrchestrator
+from aegis_agent.core import create_agent
 
 # 创建 Agent 池
 agents = [
@@ -45,7 +45,7 @@ python cli.py
 ### 1.3 定义任务依赖
 
 ```python
-from simple_agent.swarm import Task
+from aegis_agent.swarm import Task
 
 tasks = [
     Task(id="1", description="设计数据库模型"),
@@ -67,7 +67,7 @@ result = await orchestrator.solve("开发项目")
 Driver 编写代码，Navigator 审查：
 
 ```python
-from simple_agent.swarm.collaboration_patterns import PairProgramming
+from aegis_agent.swarm.collaboration_patterns import PairProgramming
 
 driver = create_agent("你是驾驶员，负责编写代码")
 navigator = create_agent("你是导航员，负责审查代码")
@@ -87,7 +87,7 @@ result = await pp.execute("实现一个排序算法")
 多个 Agent 共同讨论：
 
 ```python
-from simple_agent.swarm.collaboration_patterns import SwarmBrainstorming
+from aegis_agent.swarm.collaboration_patterns import SwarmBrainstorming
 
 agents = [
     create_agent("架构师"),
@@ -104,7 +104,7 @@ result = await sb.execute("如何设计高并发系统？")
 多轮审查直到质量达标：
 
 ```python
-from simple_agent.swarm.collaboration_patterns import CodeReviewLoop
+from aegis_agent.swarm.collaboration_patterns import CodeReviewLoop
 
 developer = create_agent("开发者")
 reviewers = [
@@ -146,14 +146,14 @@ result = await crl.execute("实现用户认证")
 ### 3.5 使用内置 Agent
 
 ```python
-from simple_agent.builtin_agents import get_agent
+from aegis_agent.builtin_agents import get_agent
 
 # 获取 Agent
 developer = get_agent("developer")
 result = developer.run("帮我写一个函数")
 
 # 列出所有内置 Agent
-from simple_agent.builtin_agents import list_builtin_agents
+from aegis_agent.builtin_agents import list_builtin_agents
 print(list_builtin_agents())
 ```
 
@@ -164,7 +164,7 @@ print(list_builtin_agents())
 ### 4.1 文件工具
 
 ```python
-from simple_agent.tools import ReadFileTool, WriteFileTool
+from aegis_agent.tools import ReadFileTool, WriteFileTool
 
 # Agent 自动使用工具
 agent = create_agent("开发者", tools=[ReadFileTool(), WriteFileTool()])
@@ -174,7 +174,7 @@ agent.run("读取 file.py 并修改")
 ### 4.2 Bash 工具
 
 ```python
-from simple_agent.tools import BashTool
+from aegis_agent.tools import BashTool
 
 agent = create_agent("运维专家", tools=[BashTool()])
 agent.run("运行测试并查看结果")
@@ -183,7 +183,7 @@ agent.run("运行测试并查看结果")
 ### 4.3 网络搜索
 
 ```python
-from simple_agent.tools import WebSearchTool
+from aegis_agent.tools import WebSearchTool
 
 agent = create_agent("研究员", tools=[WebSearchTool()])
 agent.run("搜索最新的 Python 新闻")
@@ -213,7 +213,7 @@ python cli.py
 ### 5.3 代码中调试
 
 ```python
-from simple_agent.core import enable_debug
+from aegis_agent.core import enable_debug
 
 enable_debug(verbose=True)
 
@@ -257,7 +257,7 @@ tasks = [
 ### 6.3 使用黑板共享上下文
 
 ```python
-from simple_agent.swarm import Blackboard
+from aegis_agent.swarm import Blackboard
 
 bb = Blackboard()
 

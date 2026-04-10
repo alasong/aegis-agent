@@ -1,4 +1,4 @@
-from simple_agent.core.task_complexity_estimator import (
+from aegis_agent.core.task_complexity_estimator import (
     TaskComplexityEstimator,
     ComplexityLevel,
     create_default_estimator

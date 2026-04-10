@@ -1,9 +1,9 @@
-from simple_agent.core.processing_path_selector import (
+from aegis_agent.core.processing_path_selector import (
     ProcessingPathSelector,
     ProcessingPath,
     create_default_selector
 )
-from simple_agent.core.task_complexity_estimator import TaskComplexityEstimator
+from aegis_agent.core.task_complexity_estimator import TaskComplexityEstimator
 
 
 def test_create_selector_with_default_configuration():

@@ -14,13 +14,13 @@ import importlib.util
 from pathlib import Path
 
 # Add project root to path
-project_root = "/home/song/simple-agent"
+project_root = "/home/song/aegis-agent"
 sys.path.insert(0, project_root)
 
 # Manually load the finance module
 spec = importlib.util.spec_from_file_location(
     "finance",
-    "/home/song/simple_agent/tools/finance/__init__.py"
+    "/home/song/aegis_agent/tools/finance/__init__.py"
 )
 finance_module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(finance_module)
@@ -34,9 +34,9 @@ Portfolio = finance_module.Portfolio
 RiskMetrics = finance_module.RiskMetrics
 TradeSignal = finance_module.TradeSignal
 
-# Also import ExtensionConfig from simple_agent.extensions
-sys.path.insert(0, "/home/song/simple-agent")
-from simple_agent.extensions import ExtensionConfig
+# Also import ExtensionConfig from aegis_agent.extensions
+sys.path.insert(0, "/home/song/aegis-agent")
+from aegis_agent.extensions import ExtensionConfig
 
 
 class TestFinancialData:

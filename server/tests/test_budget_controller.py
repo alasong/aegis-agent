@@ -1,4 +1,4 @@
-from simple_agent.core.cost_tracking.budget_controller import BudgetController, get_budget_controller, set_global_budget
+from aegis_agent.core.cost_tracking.budget_controller import BudgetController, get_budget_controller, set_global_budget
 
 
 def test_create_budget_controller_with_default_configuration():

@@ -3,10 +3,10 @@
 """
 
 import sys
-sys.path.insert(0, '/home/song/simple-agent/server')
+sys.path.insert(0, '/home/song/aegis-agent/server')
 
 import os
-from simple_agent.tools.web_search import WebSearch, _kimi_search, SearchResults
+from aegis_agent.tools.web_search import WebSearch, _kimi_search, SearchResults
 
 
 def test_kimi_search_without_api_key():

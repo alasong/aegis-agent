@@ -10,7 +10,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from simple_agent.security.script_security import (
+from aegis_agent.security.script_security import (
     SecurityAuditor,
     SecurityConfig,
     SecurityLevel,

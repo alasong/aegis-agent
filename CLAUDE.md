@@ -191,10 +191,10 @@
 优先级（就近覆盖）：root → domain → service
 
 /CLAUDE.md                           ← 你在这里（全局规则）
-/simple_agent/core/CLAUDE.md         ← 核心层（Agent 生命周期、沙箱安全）
-/simple_agent/swarm/CLAUDE.md        ← 协作层（任务调度、并行执行）
-/simple_agent/tools/CLAUDE.md        ← 工具层（工具开发规范）
-/simple_agent/services/api/CLAUDE.md ← API 服务（认证、会话管理）
+/aegis_agent/core/CLAUDE.md         ← 核心层（Agent 生命周期、沙箱安全）
+/aegis_agent/swarm/CLAUDE.md        ← 协作层（任务调度、并行执行）
+/aegis_agent/tools/CLAUDE.md        ← 工具层（工具开发规范）
+/aegis_agent/services/api/CLAUDE.md ← API 服务（认证、会话管理）
 ```
 
 ### 相关文档
@@ -209,10 +209,10 @@
 ### 目录结构
 
 ```
-simple-agent/
+aegis-agent/
 ├── cli.py                      # CLI 入口
 ├── setup.py                    # 包安装配置
-├── simple_agent/               # 主包
+├── aegis_agent/               # 主包
 │   ├── __init__.py
 │   ├── core/                   # 核心层
 │   ├── swarm/                  # 协作层

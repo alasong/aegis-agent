@@ -5,7 +5,7 @@ Provides decorators to create Extensions from functions without
 needing to inherit from Extension base class.
 
 Usage:
-    from simple_agent.extensions.decorator import tool_extension, strategy_extension
+    from aegis_agent.extensions.decorator import tool_extension, strategy_extension
 
     # Create a tool using decorator
     @tool_extension(name="math_calc", description="Math calculator")
@@ -34,11 +34,11 @@ _custom_path = Path(__file__).parent.parent
 if str(_custom_path) not in sys.path:
     sys.path.insert(0, str(_custom_path))
 
-# Find base module - try customization first, then simple_agent
+# Find base module - try customization first, then aegis_agent
 try:
     from base import Extension, ExtensionConfig, ToolExtension, StrategyExtension
 except ImportError:
-    from simple_agent.extensions.base import Extension, ExtensionConfig, ToolExtension, StrategyExtension
+    from aegis_agent.extensions.base import Extension, ExtensionConfig, ToolExtension, StrategyExtension
 
 
 def tool_extension(
@@ -249,7 +249,7 @@ def agent_extension(name: str, description: str = "", agent_class: Any = None):
         A callable that returns an AgentExtension instance
     """
     def decorator(func_or_class):
-        class SimpleAgentExtension(AgentExtension):
+        class AegisAgentExtension(AgentExtension):
             def __init__(self, config: Optional[ExtensionConfig] = None):
                 super().__init__(config or ExtensionConfig(
                     name=name,
@@ -302,11 +302,11 @@ def agent_extension(name: str, description: str = "", agent_class: Any = None):
 
         # Make the decorator itself callable to create instances
         @wraps(func_or_class)
-        def create_instance(config: Optional[ExtensionConfig] = None) -> SimpleAgentExtension:
-            return SimpleAgentExtension(config)
+        def create_instance(config: Optional[ExtensionConfig] = None) -> AegisAgentExtension:
+            return AegisAgentExtension(config)
 
         # Add class attributes for introspection
-        create_instance._extension_class = SimpleAgentExtension
+        create_instance._extension_class = AegisAgentExtension
         create_instance._extension_name = name
         create_instance._extension_type = "agent"
 

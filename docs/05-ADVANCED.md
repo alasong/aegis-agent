@@ -1,4 +1,4 @@
-# Simple Agent 高级功能
+# Aegis Agent 高级功能
 
 ## 1. 自愈系统 (Self-Healing)
 
@@ -9,7 +9,7 @@
 避免重复调用失败的工具或 Agent：
 
 ```python
-from simple_agent.core.self_healing import SelfHealingCoordinator
+from aegis_agent.core.self_healing import SelfHealingCoordinator
 
 coordinator = SelfHealingCoordinator()
 
@@ -110,7 +110,7 @@ coordinator.save_increment(task_id, "iteration", {
 ### 2.1 启用反思学习
 
 ```python
-from simple_agent.core.workflow import Workflow
+from aegis_agent.core.workflow import Workflow
 
 workflow = Workflow("CodeReview")
 workflow.add_step("审查", reviewer_agent)
@@ -125,7 +125,7 @@ result = workflow.run(
 ### 2.2 获取优化建议
 
 ```python
-from simple_agent.core.reflection_learning import get_learning_coordinator
+from aegis_agent.core.reflection_learning import get_learning_coordinator
 
 coordinator = get_learning_coordinator()
 
@@ -171,7 +171,7 @@ print(f"冗余步骤：{analysis.redundant_steps}")
 支持多项目并行开发：
 
 ```python
-from simple_agent.core.dev.git_worktree import GitWorktreeManager
+from aegis_agent.core.dev.git_worktree import GitWorktreeManager
 
 manager = GitWorktreeManager()
 
@@ -188,7 +188,7 @@ manager.remove_worktree("feature-1")
 ### 3.2 环境配置
 
 ```python
-from simple_agent.core.dev.environment_setup import ProjectInitializer
+from aegis_agent.core.dev.environment_setup import ProjectInitializer
 
 init = ProjectInitializer()
 
@@ -209,7 +209,7 @@ init.setup_node_project(
 ### 3.3 开发流程自动化
 
 ```python
-from simple_agent.core.dev.workflow import DevelopmentWorkflow
+from aegis_agent.core.dev.workflow import DevelopmentWorkflow
 
 workflow = DevelopmentWorkflow()
 
@@ -322,7 +322,7 @@ python cli.py --schedule-disable <task_id>
 ### 6.1 质量评估 Agent
 
 ```python
-from simple_agent.builtin_agents import get_agent
+from aegis_agent.builtin_agents import get_agent
 
 evaluator = get_agent("quality_evaluator")
 
@@ -348,7 +348,7 @@ result = evaluator.run("评估以下回答：[回答内容]")
 ### 6.2 质量检查清单
 
 ```python
-from simple_agent.core.quality_checker import QualityChecker
+from aegis_agent.core.quality_checker import QualityChecker
 
 # 代码检查
 checker = QualityChecker("code")

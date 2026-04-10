@@ -10,7 +10,7 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from simple_agent.services.task_scheduler import (
+from aegis_agent.services.task_scheduler import (
     TaskScheduler,
     ScheduledTask,
     ScheduleType,

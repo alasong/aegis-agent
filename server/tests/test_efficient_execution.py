@@ -18,14 +18,14 @@ class TestIntentRouter:
 
     def test_intent_router_importable(self):
         """测试 IntentRouter 可导入"""
-        from simple_agent.core.intent_router import IntentRouter, IntentResult
+        from aegis_agent.core.intent_router import IntentRouter, IntentResult
 
         assert IntentRouter is not None
         assert IntentResult is not None
 
     def test_intent_result_dataclass(self):
         """测试 IntentResult 数据类"""
-        from simple_agent.core.intent_router import IntentResult
+        from aegis_agent.core.intent_router import IntentResult
 
         result = IntentResult(
             type="simple",
@@ -39,7 +39,7 @@ class TestIntentRouter:
 
     def test_classify_simple_greeting(self):
         """测试简单问候分类"""
-        from simple_agent.core.intent_router import IntentRouter
+        from aegis_agent.core.intent_router import IntentRouter
 
         router = IntentRouter()
 
@@ -52,7 +52,7 @@ class TestIntentRouter:
 
     def test_classify_simple_query(self):
         """测试简单查询分类"""
-        from simple_agent.core.intent_router import IntentRouter
+        from aegis_agent.core.intent_router import IntentRouter
 
         router = IntentRouter()
 
@@ -65,7 +65,7 @@ class TestIntentRouter:
 
     def test_classify_tool_call_web_search(self):
         """测试工具调用意图 - 网络搜索"""
-        from simple_agent.core.intent_router import IntentRouter
+        from aegis_agent.core.intent_router import IntentRouter
 
         router = IntentRouter()
 
@@ -80,7 +80,7 @@ class TestIntentRouter:
 
     def test_classify_tool_call_bash(self):
         """测试工具调用意图 - Bash 执行"""
-        from simple_agent.core.intent_router import IntentRouter
+        from aegis_agent.core.intent_router import IntentRouter
 
         router = IntentRouter()
 
@@ -91,7 +91,7 @@ class TestIntentRouter:
 
     def test_classify_tool_call_file_ops(self):
         """测试工具调用意图 - 文件操作"""
-        from simple_agent.core.intent_router import IntentRouter
+        from aegis_agent.core.intent_router import IntentRouter
 
         router = IntentRouter()
 
@@ -106,7 +106,7 @@ class TestIntentRouter:
 
     def test_classify_complex_task(self):
         """测试复杂任务分类"""
-        from simple_agent.core.intent_router import IntentRouter
+        from aegis_agent.core.intent_router import IntentRouter
 
         router = IntentRouter()
 
@@ -124,7 +124,7 @@ class TestIntentRouter:
 
     def test_classify_empty_input(self):
         """测试空输入"""
-        from simple_agent.core.intent_router import IntentRouter
+        from aegis_agent.core.intent_router import IntentRouter
 
         router = IntentRouter()
 
@@ -133,7 +133,7 @@ class TestIntentRouter:
 
     def test_router_has_keyword_patterns(self):
         """测试路由器有关键词模式"""
-        from simple_agent.core.intent_router import IntentRouter
+        from aegis_agent.core.intent_router import IntentRouter
 
         router = IntentRouter()
 
@@ -146,20 +146,20 @@ class TestEfficientPlanStrategy:
 
     def test_strategy_importable(self):
         """测试 EfficientPlanStrategy 可导入"""
-        from simple_agent.core.efficient_strategy import EfficientPlanStrategy
+        from aegis_agent.core.efficient_strategy import EfficientPlanStrategy
 
         assert EfficientPlanStrategy is not None
 
     def test_strategy_is_execution_strategy(self):
         """测试策略继承自 ExecutionStrategy"""
-        from simple_agent.core.efficient_strategy import EfficientPlanStrategy
-        from simple_agent.core.strategies import ExecutionStrategy
+        from aegis_agent.core.efficient_strategy import EfficientPlanStrategy
+        from aegis_agent.core.strategies import ExecutionStrategy
 
         assert issubclass(EfficientPlanStrategy, ExecutionStrategy)
 
     def test_strategy_has_plan_method(self):
         """测试策略有规划方法"""
-        from simple_agent.core.efficient_strategy import EfficientPlanStrategy
+        from aegis_agent.core.efficient_strategy import EfficientPlanStrategy
 
         strategy = EfficientPlanStrategy()
 
@@ -170,9 +170,9 @@ class TestEfficientPlanStrategy:
 
     def test_strategy_format_tools(self):
         """测试工具格式化"""
-        from simple_agent.core.efficient_strategy import EfficientPlanStrategy
-        from simple_agent.core.tool_registry import ToolRegistry
-        from simple_agent.core.tool import BaseTool
+        from aegis_agent.core.efficient_strategy import EfficientPlanStrategy
+        from aegis_agent.core.tool_registry import ToolRegistry
+        from aegis_agent.core.tool import BaseTool
 
         class MockTool(BaseTool):
             @property
@@ -204,8 +204,8 @@ class TestEfficientPlanStrategy:
 
     def test_strategy_format_results(self):
         """测试结果格式化"""
-        from simple_agent.core.efficient_strategy import EfficientPlanStrategy
-        from simple_agent.core.tool import ToolResult
+        from aegis_agent.core.efficient_strategy import EfficientPlanStrategy
+        from aegis_agent.core.tool import ToolResult
 
         strategy = EfficientPlanStrategy()
 
@@ -224,8 +224,8 @@ class TestEfficientPlanStrategy:
     @pytest.mark.asyncio
     async def test_strategy_execute_no_tools(self):
         """测试无需工具时的执行"""
-        from simple_agent.core.efficient_strategy import EfficientPlanStrategy
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.efficient_strategy import EfficientPlanStrategy
+        from aegis_agent.core.agent import Agent
         from unittest.mock import AsyncMock
 
         strategy = EfficientPlanStrategy()
@@ -251,9 +251,9 @@ class TestEfficientPlanStrategy:
     @pytest.mark.asyncio
     async def test_strategy_execute_with_tools(self):
         """测试有工具时的执行"""
-        from simple_agent.core.efficient_strategy import EfficientPlanStrategy
-        from simple_agent.core.agent import Agent
-        from simple_agent.core.tool import BaseTool, ToolResult
+        from aegis_agent.core.efficient_strategy import EfficientPlanStrategy
+        from aegis_agent.core.agent import Agent
+        from aegis_agent.core.tool import BaseTool, ToolResult
         from unittest.mock import AsyncMock
 
         class MockTool(BaseTool):
@@ -306,7 +306,7 @@ class TestAgentEfficientMode:
 
     def test_agent_has_efficient_mode_param(self):
         """测试 Agent 有高效模式参数"""
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.agent import Agent
 
         # 检查 Agent.__init__ 接受 enable_efficient_mode
         import inspect
@@ -317,7 +317,7 @@ class TestAgentEfficientMode:
 
     def test_agent_efficient_mode_default_true(self):
         """测试高效模式默认启用"""
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.agent import Agent
 
         agent = Agent()
 
@@ -325,7 +325,7 @@ class TestAgentEfficientMode:
 
     def test_agent_efficient_mode_can_disable(self):
         """测试可以禁用高效模式"""
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.agent import Agent
 
         agent = Agent(enable_efficient_mode=False)
 
@@ -333,7 +333,7 @@ class TestAgentEfficientMode:
 
     def test_agent_has_intent_router_when_enabled(self):
         """测试启用时有 IntentRouter"""
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.agent import Agent
 
         agent = Agent(enable_efficient_mode=True)
 
@@ -342,7 +342,7 @@ class TestAgentEfficientMode:
 
     def test_agent_no_intent_router_when_disabled(self):
         """测试禁用时无 IntentRouter"""
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.agent import Agent
 
         agent = Agent(enable_efficient_mode=False)
 
@@ -350,13 +350,13 @@ class TestAgentEfficientMode:
 
     def test_agent_has_run_efficient_method(self):
         """测试 Agent 有 _run_efficient 方法"""
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.agent import Agent
 
         assert hasattr(Agent, '_run_efficient')
 
     def test_agent_has_run_original_method(self):
         """测试 Agent 有 _run_original 方法"""
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.agent import Agent
 
         assert hasattr(Agent, '_run_original')
 
@@ -366,9 +366,9 @@ class TestIntegration:
 
     def test_all_components_importable(self):
         """测试所有组件可导入"""
-        from simple_agent.core.intent_router import IntentRouter, IntentResult
-        from simple_agent.core.efficient_strategy import EfficientPlanStrategy
-        from simple_agent.core.agent import Agent
+        from aegis_agent.core.intent_router import IntentRouter, IntentResult
+        from aegis_agent.core.efficient_strategy import EfficientPlanStrategy
+        from aegis_agent.core.agent import Agent
 
         assert IntentRouter is not None
         assert IntentResult is not None
@@ -377,7 +377,7 @@ class TestIntegration:
 
     def test_strategy_factory_has_efficient_strategy(self):
         """测试 StrategyFactory 包含高效策略"""
-        from simple_agent.core.strategies import StrategyFactory
+        from aegis_agent.core.strategies import StrategyFactory
 
         strategies = StrategyFactory.list_strategies()
 
@@ -385,8 +385,8 @@ class TestIntegration:
 
     def test_router_with_real_agent(self):
         """测试真实 Agent 与路由器集成"""
-        from simple_agent.core.agent import Agent
-        from simple_agent.core.tool import BaseTool, ToolResult
+        from aegis_agent.core.agent import Agent
+        from aegis_agent.core.tool import BaseTool, ToolResult
 
         class MockTool(BaseTool):
             @property

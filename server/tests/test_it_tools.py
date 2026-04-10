@@ -11,14 +11,14 @@ import sys
 from pathlib import Path
 
 # Add project root to path for module discovery
-project_root = "/home/song/simple-agent"
+project_root = "/home/song/aegis-agent"
 sys.path.insert(0, project_root)
 
 # Manually load the IT module
 import importlib.util
 spec = importlib.util.spec_from_file_location(
     "it_tools",
-    "/home/song/simple_agent/tools/it/__init__.py"
+    "/home/song/aegis_agent/tools/it/__init__.py"
 )
 it_module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(it_module)
@@ -30,7 +30,7 @@ TestingFramework = it_module.TestingFramework
 CodeQualityTools = it_module.CodeQualityTools
 GitStatus = it_module.GitStatus
 CIResult = it_module.CIResult
-from simple_agent.extensions import ExtensionConfig
+from aegis_agent.extensions import ExtensionConfig
 
 
 class TestGitWorkflow:
@@ -149,7 +149,7 @@ class TestCodeQualityTools:
         quality = CodeQualityTools()
 
         # Test with project root
-        metrics = quality.get_code_metrics("/home/song/simple-agent")
+        metrics = quality.get_code_metrics("/home/song/aegis-agent")
 
         assert "total_files" in metrics
         assert "python_files" in metrics
@@ -162,11 +162,11 @@ class TestGitWorkflowIntegration:
     def test_git_status(self):
         """Test git status in a real repository."""
         workflow = GitWorkflow()
-        workflow.repo_path = "/home/song/simple-agent"
+        workflow.repo_path = "/home/song/aegis-agent"
 
         # Check if it's a git repo
-        if os.path.exists("/home/song/simple-agent/.git"):
-            status = workflow.get_status("/home/song/simple-agent")
+        if os.path.exists("/home/song/aegis-agent/.git"):
+            status = workflow.get_status("/home/song/aegis-agent")
 
             assert status.branch is not None
             assert status.branch != ""

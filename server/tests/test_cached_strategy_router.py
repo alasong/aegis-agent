@@ -3,8 +3,8 @@
 import asyncio
 import unittest
 from unittest.mock import Mock, AsyncMock
-from simple_agent.core.cached_strategy_router import CachedStrategyRouter
-from simple_agent.core.strategy_router import StrategyResult
+from aegis_agent.core.cached_strategy_router import CachedStrategyRouter
+from aegis_agent.core.strategy_router import StrategyResult
 
 class TestCachedStrategyRouter(unittest.IsolatedAsyncioTestCase):
     

@@ -3,7 +3,7 @@
 """
 
 import pytest
-from simple_agent.core.context_space import (
+from aegis_agent.core.context_space import (
     AgentContext,
     AgentConfig,
     AgentContextFactory,
@@ -12,7 +12,7 @@ from simple_agent.core.context_space import (
     MemoryMode,
     ContextLevel,
 )
-from simple_agent.core.stateless_agent import (
+from aegis_agent.core.stateless_agent import (
     StatelessAgent,
     StatelessAgentManager,
 )

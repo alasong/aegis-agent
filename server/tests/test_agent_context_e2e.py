@@ -9,7 +9,7 @@
 """
 
 import pytest
-from simple_agent.core.context_space import (
+from aegis_agent.core.context_space import (
     UserContext,
     SessionContext,
     TaskContext,
@@ -19,7 +19,7 @@ from simple_agent.core.context_space import (
     MemoryMode,
     ContextManager,
 )
-from simple_agent.core.stateless_agent import StatelessAgent, StatelessAgentManager
+from aegis_agent.core.stateless_agent import StatelessAgent, StatelessAgentManager
 
 
 class TestEndToEndAgentSwitching:

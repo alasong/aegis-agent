@@ -7,7 +7,7 @@ import asyncio
 from unittest.mock import Mock, AsyncMock, patch
 from dataclasses import dataclass
 
-from simple_agent.swarm.collaboration_patterns import (
+from aegis_agent.swarm.collaboration_patterns import (
     PairProgramming,
     SwarmBrainstorming,
     CodeReviewLoop,

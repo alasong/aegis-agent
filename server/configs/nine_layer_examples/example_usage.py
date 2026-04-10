@@ -2,9 +2,9 @@
 Example usage of 9-Layer System Prompt Architecture
 """
 
-from simple_agent.core.nine_layer_enhanced_agent import NineLayerEnhancedAgent
-from simple_agent.core.strategy_router import StrategyRouter
-from simple_agent.core.llm import OpenAILLM
+from aegis_agent.core.nine_layer_enhanced_agent import NineLayerEnhancedAgent
+from aegis_agent.core.strategy_router import StrategyRouter
+from aegis_agent.core.llm import OpenAILLM
 
 
 def create_nine_layer_agent():

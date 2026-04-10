@@ -1,5 +1,5 @@
 """
-Simple Agent CLI - 命令行客户端
+Aegis Agent CLI - 命令行客户端
 
 连接远程 Server 执行任务。
 
@@ -74,7 +74,7 @@ def setup_readline_completer():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Simple Agent CLI")
+    parser = argparse.ArgumentParser(description="Aegis Agent CLI")
     parser.add_argument("input", nargs="?", help="任务描述")
     parser.add_argument("--server", type=str, default="http://localhost:8000",
                        help="Server 地址（默认 http://localhost:8000）")
@@ -133,7 +133,7 @@ def interactive_mode(client: ApiClient):
     setup_readline_completer()
 
     print(f"\n{'='*50}")
-    print("Simple Agent CLI - 交互模式")
+    print("Aegis Agent CLI - 交互模式")
     print(f"{'='*50}")
     print(f"Server: {client.base_url}")
     print("命令: /help | /sessions | /session | /exit")

@@ -11,7 +11,7 @@ import tempfile
 import shutil
 
 # 添加项目根目录到路径
-sys.path.insert(0, '/home/song/simple-agent')
+sys.path.insert(0, '/home/song/aegis-agent')
 
 
 def test_output_dir_enforcement_logic():
@@ -30,7 +30,7 @@ def test_output_dir_enforcement_logic():
     print(f"输出目录：{output_dir}")
 
     try:
-        from simple_agent.tools.file import set_output_dir, get_output_dir
+        from aegis_agent.tools.file import set_output_dir, get_output_dir
 
         set_output_dir(output_dir)
         assert get_output_dir() == output_dir, "输出目录设置失败"
@@ -92,7 +92,7 @@ def test_path_validation():
     print("测试路径验证功能")
     print("="*60)
 
-    from simple_agent.tools.file import validate_path
+    from aegis_agent.tools.file import validate_path
 
     # 测试 1: 合法路径
     is_valid, msg = validate_path('test.txt')
@@ -128,7 +128,7 @@ def test_cli_output_protection():
     os.makedirs(output_base, exist_ok=True)
 
     try:
-        from simple_agent.cli_agent import CLIAgent
+        from aegis_agent.cli_agent import CLIAgent
         cli = CLIAgent()
 
         task = "测试任务"
@@ -164,9 +164,9 @@ def test_agent_file_operations():
 
     temp_dir = tempfile.mkdtemp(prefix='test_agent_')
     try:
-        from simple_agent.core.agent import Agent
-        from simple_agent.core.llm import LLM
-        from simple_agent.tools.file import set_output_dir
+        from aegis_agent.core.agent import Agent
+        from aegis_agent.core.llm import LLM
+        from aegis_agent.tools.file import set_output_dir
 
         llm = LLM()
         agent = Agent(llm=llm, name='TestAgent', description='测试代理')

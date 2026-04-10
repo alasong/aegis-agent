@@ -15,17 +15,17 @@ import tempfile
 import shutil
 from typing import Dict, Any
 
-from simple_agent.swarm.scheduler.workflow_parallel import (
+from aegis_agent.swarm.scheduler.workflow_parallel import (
     ParallelWorkflow,
     ParallelStep,
     ParallelExecutionResult,
     create_parallel_workflow,
 )
-from simple_agent.swarm.scheduler.workflow_types import (
+from aegis_agent.swarm.scheduler.workflow_types import (
     ResultType,
     StepResult,
 )
-from simple_agent.core.agent import Agent
+from aegis_agent.core.agent import Agent
 
 
 # ==================== Mock Agent ====================

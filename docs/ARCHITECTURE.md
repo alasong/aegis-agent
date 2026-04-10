@@ -1,6 +1,6 @@
 # Architecture Overview
 
-Simple Agent is a multi-agent collaboration system with swarm intelligence, task decomposition, and intelligent scheduling.
+Aegis Agent is a multi-agent collaboration system with swarm intelligence, task decomposition, and intelligent scheduling.
 
 ## Layer Architecture
 
@@ -165,7 +165,7 @@ Local CLI (lightweight)     Remote Server (full)
 ## Package Structure
 
 ```
-simple_agent/
+aegis_agent/
   core/              Agent lifecycle, memory, LLM, sandbox, resilience
   swarm/             Orchestration, scheduling, collaboration
   tools/             Built-in tools (bash, file, web, HTTP, reasoning)

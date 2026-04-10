@@ -18,7 +18,7 @@ sys.path.insert(0, project_root)
 import importlib.util
 spec = importlib.util.spec_from_file_location(
     'security',
-    '/home/song/simple_agent/tools/security/__init__.py'
+    '/home/song/aegis_agent/tools/security/__init__.py'
 )
 security_module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(security_module)
@@ -28,7 +28,7 @@ OWASPChecker = security_module.OWASPChecker
 SecurityTools = security_module.SecurityTools
 Vulnerability = security_module.Vulnerability
 SecurityScanResult = security_module.SecurityScanResult
-from simple_agent.extensions import ExtensionConfig
+from aegis_agent.extensions import ExtensionConfig
 
 
 class TestOWASPChecker:

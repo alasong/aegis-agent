@@ -2,9 +2,9 @@
 
 import unittest
 from unittest.mock import Mock, patch
-from simple_agent.core.layered_agent import LayeredAgent
-from simple_agent.core.task_complexity_estimator import ComplexityLevel
-from simple_agent.core.processing_path_selector import ProcessingPath
+from aegis_agent.core.layered_agent import LayeredAgent
+from aegis_agent.core.task_complexity_estimator import ComplexityLevel
+from aegis_agent.core.processing_path_selector import ProcessingPath
 
 class TestLayeredAgent(unittest.TestCase):
     

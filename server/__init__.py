@@ -1,5 +1,5 @@
 """
-Simple Agent Server
+Aegis Agent Server
 """
 
 from .main import main

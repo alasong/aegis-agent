@@ -1,7 +1,7 @@
 """
 Strategy Routing Demo - 策略路由演示
 
-Demonstrates how SimpleAgent automatically routes tasks to different
+Demonstrates how AegisAgent automatically routes tasks to different
 execution strategies based on task complexity analysis.
 
 The StrategyRouter evaluates:
@@ -32,14 +32,14 @@ import asyncio
 # Ensure the server package is importable
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "server"))
 
-from simple_agent.core.strategy_router import (
+from aegis_agent.core.strategy_router import (
     StrategyRouter,
     Strategy,
     ProfessionalAnalyzer,
     ComplexityEstimator,
 )
-from simple_agent.core.agent import Agent
-from simple_agent.core.llm import OpenAILLM
+from aegis_agent.core.agent import Agent
+from aegis_agent.core.llm import OpenAILLM
 
 
 def analyze_task(task: str, label: str, router: StrategyRouter):
@@ -81,7 +81,7 @@ def analyze_task(task: str, label: str, router: StrategyRouter):
 
 def main():
     print("=" * 60)
-    print("  SimpleAgent - Strategy Routing Demo")
+    print("  AegisAgent - Strategy Routing Demo")
     print("=" * 60)
     print("\nThis demo shows how the same task input gets routed to")
     print("different strategies based on complexity and skill analysis.\n")

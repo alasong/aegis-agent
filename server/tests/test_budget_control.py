@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 
 import unittest
-from simple_agent.core.cost_tracking.budget_controller import BudgetController
-from simple_agent.core.cost_tracking.cost_calculator import CostCalculator
+from aegis_agent.core.cost_tracking.budget_controller import BudgetController
+from aegis_agent.core.cost_tracking.cost_calculator import CostCalculator
 
 class TestBudgetControl(unittest.TestCase):
     

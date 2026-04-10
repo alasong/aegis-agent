@@ -1,4 +1,4 @@
-from simple_agent.dev.debug import (
+from aegis_agent.dev.debug import (
     DebugTracer,
     TraceEventType,
     create_debug_tracer

@@ -2,7 +2,7 @@
 
 import unittest
 from unittest.mock import Mock
-from simple_agent.core import LayeredAgent, create_layered_agent
+from aegis_agent.core import LayeredAgent, create_layered_agent
 
 class TestIntegrationLayeredAgent(unittest.TestCase):
     

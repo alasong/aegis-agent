@@ -1,12 +1,12 @@
 # 优秀员工基因（Excellent Employee Genes）
 
-> 本文档介绍 Simple Agent 的 5 个"优秀员工"增强模块，它们为 Agent 提供超越基础功能的增强能力。
+> 本文档介绍 Aegis Agent 的 5 个"优秀员工"增强模块，它们为 Agent 提供超越基础功能的增强能力。
 
 ---
 
 ## 概述
 
-"优秀员工"基因模块是 Simple Agent 的增强层，位于 `simple_agent/core/` 目录下。它们在 `EfficientPlanStrategy` 中被集成，通过 `_enhance_output()` 方法自动触发。
+"优秀员工"基因模块是 Aegis Agent 的增强层，位于 `aegis_agent/core/` 目录下。它们在 `EfficientPlanStrategy` 中被集成，通过 `_enhance_output()` 方法自动触发。
 
 **核心设计理念**：
 - 不增加额外的 LLM 调用次数
@@ -54,7 +54,7 @@ trend_keywords = [
 ### 使用示例
 
 ```python
-from simple_agent.core.trend_insight import TrendInsightEngine, analyze_trend
+from aegis_agent.core.trend_insight import TrendInsightEngine, analyze_trend
 
 # 方式1：便捷函数
 report = analyze_trend("AI行业发展")
@@ -137,7 +137,7 @@ engine = TrendInsightEngine()
 ### 使用示例
 
 ```python
-from simple_agent.core.emotional_intelligence import (
+from aegis_agent.core.emotional_intelligence import (
     EmotionalIntelligence,
     EmotionType,
     detect_and_adjust
@@ -212,7 +212,7 @@ if random.random() < 0.3:
 ### 使用示例
 
 ```python
-from simple_agent.core.surprise_engine import SurpriseEngine, add_surprise_element
+from aegis_agent.core.surprise_engine import SurpriseEngine, add_surprise_element
 
 # 方式1：便捷函数
 enhanced = add_surprise_element(
@@ -309,7 +309,7 @@ matches = re.findall(pattern, output)
 ### 使用示例
 
 ```python
-from simple_agent.core.chart_generator import (
+from aegis_agent.core.chart_generator import (
     ChartGenerator, ChartData, ChartType,
     render_chart, quick_trend_chart
 )
@@ -423,7 +423,7 @@ expert_keywords = [
 ### 使用示例
 
 ```python
-from simple_agent.core.expert_system import (
+from aegis_agent.core.expert_system import (
     ExpertKnowledgeSystem, ExpertDomain,
     get_expert_analysis
 )
@@ -505,7 +505,7 @@ prompt = system.get_expert_prompt(
 所有 5 个模块在 `EfficientPlanStrategy` 中统一集成：
 
 ```python
-# simple_agent/core/efficient_strategy.py
+# aegis_agent/core/efficient_strategy.py
 
 class EfficientPlanStrategy(ExecutionStrategy):
     def __init__(self):
@@ -617,7 +617,7 @@ if user.is_vip:
 ## 文件位置
 
 ```
-simple_agent/core/
+aegis_agent/core/
 ├── trend_insight.py          # TrendInsightEngine
 ├── emotional_intelligence.py # EmotionalIntelligence
 ├── surprise_engine.py        # SurpriseEngine
@@ -640,4 +640,4 @@ simple_agent/core/
 
 - [质量反思机制](./QUALITY_REFLECTION_MECHANISM.md) - 代码质量门禁
 - [架构指南](./ARCHITECTURE_GUIDE.md) - 整体架构说明
-- [核心层 CLAUDE.md](../simple_agent/core/CLAUDE.md) - 核心层开发规范
+- [核心层 CLAUDE.md](../aegis_agent/core/CLAUDE.md) - 核心层开发规范

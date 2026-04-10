@@ -1,5 +1,5 @@
 """
-Setup script for Simple Agent - Multi-Agent Collaboration System
+Setup script for Aegis Agent - Multi-Agent Collaboration System
 """
 from pathlib import Path
 from setuptools import setup, find_packages
@@ -15,7 +15,7 @@ else:
     LONG_DESCRIPTION = ""
 
 setup(
-    name="simple-agent",
+    name="aegis-agent",
     version=VERSION,
     description="Multi-Agent collaboration system with swarm intelligence, task decomposition, and intelligent scheduling",
     long_description=LONG_DESCRIPTION,
@@ -23,7 +23,7 @@ setup(
     author="song",
     license="Apache-2.0",
     license_files=["LICENSE"],
-    url="https://github.com/song/simple-agent",
+    url="https://github.com/song/aegis-agent",
     classifiers=[
         "Development Status :: 4 - Beta",
         "Intended Audience :: Developers",
@@ -40,7 +40,7 @@ setup(
     package_dir={"": "server"},
     include_package_data=True,
     package_data={
-        "simple_agent": ["configs/**/*.yaml"],
+        "aegis_agent": ["configs/**/*.yaml"],
     },
     install_requires=[
         "fastapi>=0.100.0",
@@ -66,7 +66,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            "simple-agent=cli.main:main",
+            "aegis-agent=cli.main:main",
         ],
     },
 )

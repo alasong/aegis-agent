@@ -10,8 +10,8 @@ import time
 from typing import List, Any
 
 # 测试 Swarm 组件
-from simple_agent.swarm.orchestrator import SwarmOrchestrator, SwarmResult
-from simple_agent.swarm.task_scheduler import Task, TaskStatus, TaskDecomposer
+from aegis_agent.swarm.orchestrator import SwarmOrchestrator, SwarmResult
+from aegis_agent.swarm.task_scheduler import Task, TaskStatus, TaskDecomposer
 
 
 # ==================== Mock Agent ====================
@@ -153,7 +153,7 @@ class TestV2SchedulerIntegration:
     def test_v2_scheduler_creation(self):
         """测试创建 v2 调度器"""
         try:
-            from simple_agent.swarm.task_scheduler import TaskSchedulerV2
+            from aegis_agent.swarm.task_scheduler import TaskSchedulerV2
         except ImportError:
             pytest.skip("TaskSchedulerV2 not available")
 
@@ -167,7 +167,7 @@ class TestV2SchedulerIntegration:
     def test_v2_scheduler_build_from_tasks(self):
         """测试 v2 调度器从任务构建"""
         try:
-            from simple_agent.swarm.task_scheduler import TaskSchedulerV2
+            from aegis_agent.swarm.task_scheduler import TaskSchedulerV2
         except ImportError:
             pytest.skip("TaskSchedulerV2 not available")
 
@@ -192,7 +192,7 @@ class TestV2SchedulerIntegration:
     async def test_v2_scheduler_assign_task(self):
         """测试 v2 调度器分配任务"""
         try:
-            from simple_agent.swarm.task_scheduler import TaskSchedulerV2
+            from aegis_agent.swarm.task_scheduler import TaskSchedulerV2
         except ImportError:
             pytest.skip("TaskSchedulerV2 not available")
 
@@ -214,7 +214,7 @@ class TestV2SchedulerIntegration:
     def test_v2_scheduler_stats(self):
         """测试 v2 调度器统计信息"""
         try:
-            from simple_agent.swarm.task_scheduler import TaskSchedulerV2
+            from aegis_agent.swarm.task_scheduler import TaskSchedulerV2
         except ImportError:
             pytest.skip("TaskSchedulerV2 not available")
 
@@ -241,7 +241,7 @@ class TestParallelWorkflowIntegration:
     async def test_parallel_workflow_basic(self):
         """测试并行工作流基础功能"""
         try:
-            from simple_agent.swarm.scheduler.workflow_parallel import create_parallel_workflow
+            from aegis_agent.swarm.scheduler.workflow_parallel import create_parallel_workflow
         except ImportError:
             pytest.skip("ParallelWorkflow not available")
 
@@ -264,7 +264,7 @@ class TestParallelWorkflowIntegration:
     async def test_parallel_workflow_from_inputs(self):
         """测试从输入批量添加任务"""
         try:
-            from simple_agent.swarm.scheduler.workflow_parallel import create_parallel_workflow
+            from aegis_agent.swarm.scheduler.workflow_parallel import create_parallel_workflow
         except ImportError:
             pytest.skip("ParallelWorkflow not available")
 
@@ -362,7 +362,7 @@ class TestPerformanceIntegration:
     async def test_parallel_speedup(self):
         """测试并行加速效果"""
         try:
-            from simple_agent.swarm.scheduler.workflow_parallel import create_parallel_workflow
+            from aegis_agent.swarm.scheduler.workflow_parallel import create_parallel_workflow
         except ImportError:
             pytest.skip("ParallelWorkflow not available")
 
@@ -390,7 +390,7 @@ class TestPerformanceIntegration:
     async def test_scheduler_load_balancing(self):
         """测试调度器负载平衡"""
         try:
-            from simple_agent.swarm.task_scheduler import TaskSchedulerV2
+            from aegis_agent.swarm.task_scheduler import TaskSchedulerV2
         except ImportError:
             pytest.skip("TaskSchedulerV2 not available")
 
@@ -459,7 +459,7 @@ class TestErrorHandlingIntegration:
     async def test_parallel_workflow_timeout(self):
         """测试并行工作流超时处理"""
         try:
-            from simple_agent.swarm.scheduler.workflow_parallel import create_parallel_workflow
+            from aegis_agent.swarm.scheduler.workflow_parallel import create_parallel_workflow
         except ImportError:
             pytest.skip("ParallelWorkflow not available")
 

@@ -38,8 +38,8 @@ class ToolTester:
     def test_websearch_tool(self) -> TestResult:
         """测试 WebSearchTool"""
         try:
-            from simple_agent.core.resource import repo
-            import simple_agent.tools  # noqa: F401
+            from aegis_agent.core.resource import repo
+            import aegis_agent.tools  # noqa: F401
             
             # 获取工具
             web_search_tool = repo.get_tool("WebSearchTool")
@@ -78,8 +78,8 @@ class ToolTester:
     def test_invoke_agent_tool(self) -> TestResult:
         """测试 InvokeAgentTool"""
         try:
-            from simple_agent.core.resource import repo
-            import simple_agent.tools  # noqa: F401
+            from aegis_agent.core.resource import repo
+            import aegis_agent.tools  # noqa: F401
             
             tool_class = repo.get_tool("InvokeAgentTool")
             if not tool_class:
@@ -106,8 +106,8 @@ class ToolTester:
     def test_create_workflow_tool(self) -> TestResult:
         """测试 CreateWorkflowTool"""
         try:
-            from simple_agent.core.resource import repo
-            import simple_agent.tools  # noqa: F401
+            from aegis_agent.core.resource import repo
+            import aegis_agent.tools  # noqa: F401
 
             tool_class = repo.get_tool("CreateWorkflowTool")
             if not tool_class:
@@ -134,8 +134,8 @@ class ToolTester:
     def test_read_file_tool(self) -> TestResult:
         """测试 ReadFileTool"""
         try:
-            from simple_agent.core.resource import repo
-            import simple_agent.tools  # noqa: F401
+            from aegis_agent.core.resource import repo
+            import aegis_agent.tools  # noqa: F401
             
             tool_class = repo.get_tool("ReadFileTool")
             if not tool_class:
@@ -154,8 +154,8 @@ class ToolTester:
     def test_write_file_tool(self) -> TestResult:
         """测试 WriteFileTool"""
         try:
-            from simple_agent.core.resource import repo
-            import simple_agent.tools  # noqa: F401
+            from aegis_agent.core.resource import repo
+            import aegis_agent.tools  # noqa: F401
             
             tool_class = repo.get_tool("WriteFileTool")
             if not tool_class:
@@ -174,8 +174,8 @@ class ToolTester:
     def test_list_agents_tool(self) -> TestResult:
         """测试 ListAgentsTool"""
         try:
-            from simple_agent.core.resource import repo
-            import simple_agent.tools  # noqa: F401
+            from aegis_agent.core.resource import repo
+            import aegis_agent.tools  # noqa: F401
             
             tool_class = repo.get_tool("ListAgentsTool")
             if not tool_class:

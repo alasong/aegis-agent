@@ -11,19 +11,19 @@ import time
 from typing import List, Dict, Any
 
 # 核心组件
-from simple_agent.swarm.scheduler.scheduler import (
+from aegis_agent.swarm.scheduler.scheduler import (
     DynamicScheduler,
     TaskPriority,
     create_scheduler,
     ExecutionResult,
 )
-from simple_agent.swarm.scheduler.workflow_parallel import (
+from aegis_agent.swarm.scheduler.workflow_parallel import (
     ParallelWorkflow,
     create_parallel_workflow,
     ParallelExecutionResult,
 )
-from simple_agent.swarm.orchestrator import SwarmOrchestrator
-from simple_agent.swarm.blackboard import Blackboard
+from aegis_agent.swarm.orchestrator import SwarmOrchestrator
+from aegis_agent.swarm.blackboard import Blackboard
 
 
 # ==================== Mock Agent ====================

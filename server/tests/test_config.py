@@ -3,7 +3,7 @@ Tests for unified configuration module
 """
 
 import pytest
-from simple_agent.config import (
+from aegis_agent.config import (
     TimeoutConfig,
     APIConfig,
     RetryConfig,

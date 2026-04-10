@@ -1,6 +1,6 @@
 # 测试指南 (Testing Guide)
 
-Simple Agent 系统的测试策略和最佳实践。
+Aegis Agent 系统的测试策略和最佳实践。
 
 ## 测试概览
 
@@ -230,7 +230,7 @@ class MockAgent:
 ```python
 import pytest
 import asyncio
-from simple_agent.core.dynamic_scheduler import create_scheduler, TaskPriority
+from aegis_agent.core.dynamic_scheduler import create_scheduler, TaskPriority
 
 class TestSchedulerBasic:
     """基础调度器测试"""
